@@ -1,0 +1,17 @@
+# Journal des versions
+
+Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et [Semantic Versioning](https://semver.org/lang/fr/).
+
+## 0.1.0 (2026-12-09)
+
+### Ajouté
+
+* accès CoNum par un seul bouton, focus sur l'apprenant ([451f0e7](https://github.com/PimmsMediation77/Cycle-Initiation/commit/451f0e7a67e80253e969991121cff00df1b408f3))
+* liaison avec Outil Stats par code de séance ([ed6899a](https://github.com/PimmsMediation77/Cycle-Initiation/commit/ed6899af0e9348bd517ffe82c3986f10346b1dbc))
+* maquette du niveau 1 et plan de travail ([a09d8ec](https://github.com/PimmsMediation77/Cycle-Initiation/commit/a09d8ec9cce222ff1e026e48711fa11706213e58))
+* routes, espace CoNum séparé et charte graphique Pimms ([692b3cc](https://github.com/PimmsMediation77/Cycle-Initiation/commit/692b3cc986eaa33de72cb778f1e9cfbfa6f2ed44))
+* suivi local par usager, réveil du serveur et scripts do commit / do rel ([3e25e03](https://github.com/PimmsMediation77/Cycle-Initiation/commit/3e25e030d9c02d35bc68f3cbf5c54ab68d9201c0))
+
+### Documentation
+
+* commandes do commit et do rel dans le README ([254070d](https://github.com/PimmsMediation77/Cycle-Initiation/commit/254070db2432e8e4e60af58033e43424c2ab0746))
