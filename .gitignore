@@ -1,0 +1,5 @@
+# Supports de formation (lourds et internes) : gardés hors du dépôt
+sources/ppt/
+node_modules/
+.DS_Store
+Thumbs.db

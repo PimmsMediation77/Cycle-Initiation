@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cycle Initiation</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ Préparation de la séance (CoNum) ============ -->
+<section class="ecran ecran-conum" data-ecran="preparation">
+  <div class="conteneur">
+    <p class="etiquette-conum">Espace CoNum</p>
+    <h1>Préparer la séance</h1>
+    <p>Écrivez les prénoms du groupe, un par ligne.</p>
+    <textarea id="liste-prenoms" rows="8" placeholder="Marie&#10;Ahmed&#10;Josiane"></textarea>
+    <div class="actions">
+      <button class="bouton" id="btn-enregistrer-liste">Enregistrer la liste</button>
+      <button class="bouton bouton-secondaire" data-aller="resultats">Voir les résultats</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Choix du prénom (le CoNum clique) ============ -->
+<section class="ecran ecran-conum" data-ecran="choix">
+  <div class="conteneur">
+    <p class="etiquette-conum">Espace CoNum</p>
+    <h1>Qui est devant ce poste ?</h1>
+    <div id="grille-prenoms" class="grille-prenoms"></div>
+    <div class="actions">
+      <button class="bouton bouton-secondaire" data-aller="preparation">Modifier la liste</button>
+      <button class="bouton bouton-secondaire" data-aller="resultats">Voir les résultats</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1. Bienvenue ============ -->
+<section class="ecran" data-ecran="bienvenue">
+  <div class="conteneur centre">
+    <h1>Bonjour <span class="prenom-courant"></span> !</h1>
+    <p class="chapeau">Bienvenue au cycle d'initiation.<br>En 4 ateliers, vous allez apprendre à utiliser un ordinateur, pas à pas.</p>
+    <ol class="cycle">
+      <li class="cycle-etape aujourdhui">
+        <span class="cycle-icone" aria-hidden="true">🖱️</span>
+        <span class="cycle-num">Atelier 1</span>
+        <strong>La souris et le clavier</strong>
+        <span class="badge">Aujourd'hui</span>
+      </li>
+      <li class="cycle-etape">
+        <span class="cycle-icone" aria-hidden="true">🌐</span>
+        <span class="cycle-num">Atelier 2</span>
+        <strong>Internet et les dossiers</strong>
+      </li>
+      <li class="cycle-etape">
+        <span class="cycle-icone" aria-hidden="true">✉️</span>
+        <span class="cycle-num">Atelier 3</span>
+        <strong>Les mails</strong>
+      </li>
+      <li class="cycle-etape">
+        <span class="cycle-icone" aria-hidden="true">🔒</span>
+        <span class="cycle-num">Atelier 4</span>
+        <strong>La sécurité</strong>
+      </li>
+    </ol>
+    <button class="bouton bouton-grand" data-aller="souris">Commencer</button>
+  </div>
+</section>
+
+<!-- ============ 2. La souris ============ -->
+<section class="ecran" data-ecran="souris">
+  <div class="conteneur">
+    <h1>La souris</h1>
+    <div class="souris-disposition">
+      <svg class="souris-image" viewBox="0 0 200 270" role="img" aria-label="Une souris avec le bouton gauche, le bouton droit et la molette">
+        <defs>
+          <clipPath id="forme-souris"><rect x="30" y="10" width="140" height="250" rx="70"/></clipPath>
+        </defs>
+        <g clip-path="url(#forme-souris)">
+          <rect class="zone zone-gauche" x="30" y="10" width="70" height="110"/>
+          <rect class="zone zone-droit" x="100" y="10" width="70" height="110"/>
+          <rect class="zone-corps" x="30" y="120" width="140" height="140"/>
+        </g>
+        <line x1="100" y1="10" x2="100" y2="120" class="trait"/>
+        <line x1="30" y1="120" x2="170" y2="120" class="trait"/>
+        <rect class="zone zone-molette" x="89" y="36" width="22" height="54" rx="11"/>
+        <rect x="30" y="10" width="140" height="250" rx="70" class="contour"/>
+        <text class="bulle-double" x="65" y="0" text-anchor="middle">2 clics !</text>
+      </svg>
+
+      <div class="souris-cartes">
+        <div class="carte carte-gauche" data-zone="gauche">
+          <h2>Bouton gauche : j'agis</h2>
+          <ul>
+            <li><strong>1 clic</strong> : ouvrir un lien</li>
+            <li><strong>2 clics rapides</strong> : ouvrir un dossier, une application</li>
+            <li><strong>Maintenir</strong> : déplacer, sélectionner</li>
+          </ul>
+        </div>
+        <div class="carte carte-droit" data-zone="droit">
+          <h2>Bouton droit : les options</h2>
+          <ul>
+            <li>Supprimer, renommer, copier, coller…</li>
+          </ul>
+        </div>
+        <div class="carte carte-molette" data-zone="molette">
+          <h2>La molette : je fais défiler</h2>
+          <ul>
+            <li>Monter et descendre dans une page</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="actions centre">
+      <button class="bouton bouton-grand" id="btn-lancer-exercices">Lancer les exercices</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 et 5. Limbo (reste chargé pendant l'écran clavier) ============ -->
+<section class="ecran-limbo" id="ecran-limbo" aria-hidden="true">
+  <div class="barre-limbo">
+    <span class="barre-titre" id="titre-limbo">Exercices de la souris</span>
+    <a class="lien-secours" href="https://mon-annuaire-du-web.fr/limbo/" target="_blank" rel="noopener">Limbo ne s'affiche pas ? Ouvrir dans un onglet</a>
+    <span class="barre-actions">
+      <button class="bouton bouton-petit" id="btn-clavier">⌨️ Présenter le clavier</button>
+      <button class="bouton bouton-petit" id="btn-terminer-limbo" hidden>Terminer les exercices</button>
+    </span>
+  </div>
+  <div id="cadre-limbo" class="cadre-limbo"></div>
+</section>
+
+<!-- ============ 4. Le clavier ============ -->
+<section class="ecran" data-ecran="clavier">
+  <div class="conteneur large">
+    <h1>Le clavier</h1>
+    <div class="clavier" aria-label="Clavier simplifié">
+      <div class="clavier-principal">
+        <div class="rangee">
+          <span class="touche neutre">²</span>
+          <span class="touche speciale"><i>1</i><i>&amp;</i></span>
+          <span class="touche speciale"><i>2</i><i>é</i></span>
+          <span class="touche speciale"><i>3</i><i>"</i></span>
+          <span class="touche speciale"><i>4</i><i>'</i></span>
+          <span class="touche speciale"><i>5</i><i>(</i></span>
+          <span class="touche speciale"><i>6</i><i>-</i></span>
+          <span class="touche speciale"><i>7</i><i>è</i></span>
+          <span class="touche speciale"><i>8</i><i>_</i></span>
+          <span class="touche speciale"><i>9</i><i>ç</i></span>
+          <span class="touche speciale"><i>0</i><i>à <b>@</b></i></span>
+          <span class="touche speciale"><i>°</i><i>)</i></span>
+          <span class="touche speciale"><i>+</i><i>=</i></span>
+          <span class="touche effacer l2">⟵</span>
+        </div>
+        <div class="rangee">
+          <span class="touche neutre l15">⇥</span>
+          <span class="touche lettre">A</span><span class="touche lettre">Z</span><span class="touche lettre">E</span><span class="touche lettre">R</span><span class="touche lettre">T</span><span class="touche lettre">Y</span><span class="touche lettre">U</span><span class="touche lettre">I</span><span class="touche lettre">O</span><span class="touche lettre">P</span>
+          <span class="touche speciale"><i>¨</i><i>^</i></span>
+          <span class="touche speciale"><i>£</i><i>$</i></span>
+          <span class="touche entree l15">Entrée ⏎</span>
+        </div>
+        <div class="rangee">
+          <span class="touche majuscule l18">🔒</span>
+          <span class="touche lettre">Q</span><span class="touche lettre">S</span><span class="touche lettre">D</span><span class="touche lettre">F</span><span class="touche lettre">G</span><span class="touche lettre">H</span><span class="touche lettre">J</span><span class="touche lettre">K</span><span class="touche lettre">L</span><span class="touche lettre">M</span>
+          <span class="touche speciale"><i>%</i><i>ù</i></span>
+          <span class="touche speciale"><i>µ</i><i>*</i></span>
+          <span class="touche entree l12">⏎</span>
+        </div>
+        <div class="rangee">
+          <span class="touche majuscule l13">⇧</span>
+          <span class="touche speciale"><i>&gt;</i><i>&lt;</i></span>
+          <span class="touche lettre">W</span><span class="touche lettre">X</span><span class="touche lettre">C</span><span class="touche lettre">V</span><span class="touche lettre">B</span><span class="touche lettre">N</span>
+          <span class="touche speciale"><i>?</i><i>,</i></span>
+          <span class="touche speciale"><i>.</i><i>;</i></span>
+          <span class="touche speciale"><i>/</i><i>:</i></span>
+          <span class="touche speciale"><i>§</i><i>!</i></span>
+          <span class="touche majuscule l27">⇧</span>
+        </div>
+        <div class="rangee">
+          <span class="touche neutre l13">ctrl</span>
+          <span class="touche neutre">⊞</span>
+          <span class="touche neutre">alt</span>
+          <span class="touche espace l6"></span>
+          <span class="touche altgr l13">alt gr</span>
+          <span class="touche neutre l13">ctrl</span>
+        </div>
+      </div>
+      <div class="clavier-droite">
+        <span class="touche effacer suppr">suppr</span>
+        <div class="fleches">
+          <span class="touche fleche haut">▲</span>
+          <span class="touche fleche">◀</span><span class="touche fleche">▼</span><span class="touche fleche">▶</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="legende-clavier">
+      <div class="legende l-lettre"><strong>Lettres</strong>En minuscule</div>
+      <div class="legende l-majuscule"><strong>⇧ Majuscule</strong>Maintenir pour une majuscule<br><strong>🔒 Cadenas</strong>Tout en majuscules</div>
+      <div class="legende l-espace"><strong>Espace</strong>Un espace entre les mots</div>
+      <div class="legende l-entree"><strong>Entrée</strong>Passer à la ligne, valider</div>
+      <div class="legende l-effacer"><strong>⟵ Retour arrière</strong>Efface à gauche<br><strong>Suppr</strong>Efface à droite</div>
+      <div class="legende l-speciale"><strong>Caractères spéciaux</strong>Chiffres, ponctuation, accents</div>
+      <div class="legende l-altgr"><strong>Alt Gr + touche</strong>Le 3<sup>e</sup> symbole : alt gr + à = @</div>
+      <div class="legende l-fleche"><strong>Flèches</strong>Déplacer le curseur</div>
+    </div>
+
+    <div class="actions centre">
+      <button class="bouton bouton-grand" id="btn-reprendre-limbo">Reprendre les exercices</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. Mon point de départ ============ -->
+<section class="ecran" data-ecran="formulaire">
+  <div class="conteneur">
+    <h1>Mon point de départ</h1>
+    <form id="formulaire" novalidate>
+
+      <fieldset class="bloc" data-geste="prenom">
+        <legend><span class="lettre-bloc">A</span> Écrivez votre prénom</legend>
+        <input type="text" id="champ-prenom" autocomplete="off" spellcheck="false">
+      </fieldset>
+
+      <fieldset class="bloc" data-geste="capacites">
+        <legend><span class="lettre-bloc">B</span> Je me sens capable de…</legend>
+        <table class="grille-capacites">
+          <thead>
+            <tr><th></th><th><span class="visage" aria-hidden="true">🙁</span><br>Non</th><th><span class="visage" aria-hidden="true">😐</span><br>Un peu</th><th><span class="visage" aria-hidden="true">🙂</span><br>Oui</th></tr>
+          </thead>
+          <tbody id="lignes-capacites"></tbody>
+        </table>
+      </fieldset>
+
+      <fieldset class="bloc" data-geste="equipement">
+        <legend><span class="lettre-bloc">C</span> Chez moi, j'ai…</legend>
+        <label class="choix"><input type="checkbox" name="equipement" value="Ordinateur"> Un ordinateur</label>
+        <label class="choix"><input type="checkbox" name="equipement" value="Tablette"> Une tablette</label>
+        <label class="choix"><input type="checkbox" name="equipement" value="Smartphone"> Un smartphone</label>
+        <label class="choix"><input type="checkbox" name="equipement" value="Aucun"> Aucun appareil</label>
+      </fieldset>
+
+      <fieldset class="bloc" data-geste="priorite">
+        <legend><span class="lettre-bloc">D</span> Ce que je veux apprendre en priorité</legend>
+        <select id="choix-priorite">
+          <option value="">Choisir…</option>
+          <option>Faire mes démarches en ligne</option>
+          <option>Garder le contact avec mes proches</option>
+          <option>Chercher un emploi</option>
+          <option>Être plus autonome au quotidien</option>
+          <option>Autre</option>
+        </select>
+      </fieldset>
+
+      <div id="message-formulaire" class="message" role="status" aria-live="polite"></div>
+
+      <div class="actions centre">
+        <button type="submit" class="bouton bouton-grand"><span class="lettre-bloc">E</span> Valider</button>
+        <button type="button" class="bouton bouton-secondaire" id="btn-terminer-quand-meme" hidden>Terminer quand même (CoNum)</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ============ Fin ============ -->
+<section class="ecran" data-ecran="fin">
+  <div class="conteneur centre">
+    <p class="grand-emoji" aria-hidden="true">🎉</p>
+    <h1>Bravo <span class="prenom-courant"></span> !</h1>
+    <p class="chapeau">Vous avez terminé le premier atelier.<br>La prochaine fois : internet et les dossiers.</p>
+    <button class="bouton bouton-secondaire" data-aller="choix">Personne suivante (CoNum)</button>
+  </div>
+</section>
+
+<!-- ============ Résultats (CoNum) ============ -->
+<section class="ecran ecran-conum" data-ecran="resultats">
+  <div class="conteneur large">
+    <p class="etiquette-conum">Espace CoNum</p>
+    <h1>Résultats enregistrés sur ce poste</h1>
+    <p class="note">Maquette : les résultats restent dans ce navigateur. Téléchargez-les pour les garder.</p>
+    <div id="tableau-resultats"></div>
+    <div class="actions">
+      <button class="bouton" id="btn-telecharger">Télécharger (CSV)</button>
+      <button class="bouton bouton-secondaire" data-aller="choix">Retour</button>
+      <button class="bouton bouton-danger" id="btn-effacer-resultats">Effacer les résultats</button>
+    </div>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

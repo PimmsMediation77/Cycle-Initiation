@@ -1,0 +1,375 @@
+/* Cycle Initiation : maquette du niveau 1 (sans serveur).
+   Les prénoms du groupe et les résultats restent dans le navigateur (localStorage). */
+(function () {
+  "use strict";
+
+  var URL_LIMBO = "https://mon-annuaire-du-web.fr/limbo/";
+  var CLE_PRENOMS = "cycle-initiation.prenoms";
+  var CLE_RESULTATS = "cycle-initiation.resultats";
+
+  var CAPACITES = [
+    "Utiliser la souris : cliquer, double-cliquer",
+    "Écrire avec le clavier : majuscules, accents",
+    "Faire une recherche sur internet",
+    "Ranger un fichier dans un dossier",
+    "Envoyer un mail",
+    "Ajouter une pièce jointe à un mail",
+    "Reconnaître un message d'arnaque",
+    "Savoir quoi faire en cas de doute sur un message"
+  ];
+  var NIVEAUX_CAPACITE = ["Non", "Un peu", "Oui"];
+
+  var GESTES = [
+    { id: "prenom", libelle: "Champ (prénom)" },
+    { id: "capacites", libelle: "Cases rondes" },
+    { id: "equipement", libelle: "Cases à cocher" },
+    { id: "priorite", libelle: "Menu déroulant" },
+    { id: "valider", libelle: "Bouton Valider" }
+  ];
+  var LIBELLES_STATUT = { premier: "Du premier coup", aide: "Après une aide", non: "Non réussi" };
+
+  var etat = {
+    prenom: null,
+    ecran: null,
+    phaseLimbo: "souris",
+    essais: 0,
+    premierOk: {}
+  };
+
+  /* ---------- Stockage (peut être indisponible) ---------- */
+  function lire(cle, defaut) {
+    try {
+      var v = window.localStorage.getItem(cle);
+      return v ? JSON.parse(v) : defaut;
+    } catch (e) { return defaut; }
+  }
+  function ecrire(cle, valeur) {
+    try { window.localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* ignoré */ }
+  }
+
+  function $(sel) { return document.querySelector(sel); }
+  function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+  function normaliser(texte) {
+    return (texte || "").trim().toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/\s+/g, " ");
+  }
+
+  /* ---------- Navigation ---------- */
+  function afficher(nom) {
+    etat.ecran = nom;
+    $$(".ecran").forEach(function (el) {
+      el.classList.toggle("actif", el.getAttribute("data-ecran") === nom);
+    });
+    var limboVisible = nom === "limbo";
+    $("#ecran-limbo").classList.toggle("visible", limboVisible);
+    $("#ecran-limbo").setAttribute("aria-hidden", limboVisible ? "false" : "true");
+    if (nom === "choix") construireChoix();
+    if (nom === "resultats") construireResultats();
+    if (nom === "preparation") $("#liste-prenoms").value = lire(CLE_PRENOMS, []).join("\n");
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener("click", function (e) {
+    var cible = e.target.closest("[data-aller]");
+    if (cible) afficher(cible.getAttribute("data-aller"));
+  });
+
+  /* ---------- Préparation et choix du prénom ---------- */
+  $("#btn-enregistrer-liste").addEventListener("click", function () {
+    var prenoms = $("#liste-prenoms").value.split("\n")
+      .map(function (p) { return p.trim(); })
+      .filter(function (p, i, tous) { return p && tous.indexOf(p) === i; });
+    ecrire(CLE_PRENOMS, prenoms);
+    afficher(prenoms.length ? "choix" : "preparation");
+  });
+
+  function construireChoix() {
+    var grille = $("#grille-prenoms");
+    var prenoms = lire(CLE_PRENOMS, []);
+    var faits = lire(CLE_RESULTATS, []).map(function (r) { return r.prenom; });
+    grille.innerHTML = "";
+    if (!prenoms.length) {
+      grille.innerHTML = "<p>Aucun prénom. Préparez d'abord la liste du groupe.</p>";
+      return;
+    }
+    prenoms.forEach(function (p) {
+      var b = document.createElement("button");
+      b.className = "bouton" + (faits.indexOf(p) >= 0 ? " fait" : "");
+      b.textContent = p;
+      b.addEventListener("click", function () { demarrer(p); });
+      grille.appendChild(b);
+    });
+  }
+
+  function demarrer(prenom) {
+    etat.prenom = prenom;
+    etat.phaseLimbo = "souris";
+    etat.essais = 0;
+    etat.premierOk = {};
+    $$(".prenom-courant").forEach(function (el) { el.textContent = prenom; });
+    viderLimbo();
+    reinitialiserFormulaire();
+    afficher("bienvenue");
+  }
+
+  /* ---------- Écran souris : la zone s'allume ---------- */
+  var minuteurs = {};
+  function allumer(zone, duree) {
+    $$(".zone-" + zone + ", .carte-" + zone).forEach(function (el) { el.classList.add("actif"); });
+    clearTimeout(minuteurs[zone]);
+    if (duree) minuteurs[zone] = setTimeout(function () { eteindre(zone); }, duree);
+  }
+  function eteindre(zone) {
+    $$(".zone-" + zone + ", .carte-" + zone).forEach(function (el) { el.classList.remove("actif"); });
+  }
+  var ZONE_PAR_BOUTON = { 0: "gauche", 1: "molette", 2: "droit" };
+
+  document.addEventListener("mousedown", function (e) {
+    if (etat.ecran !== "souris") return;
+    var zone = ZONE_PAR_BOUTON[e.button];
+    if (!zone) return;
+    if (e.button === 1) e.preventDefault(); // pas de défilement automatique au clic molette
+    allumer(zone);
+  });
+  document.addEventListener("mouseup", function (e) {
+    if (etat.ecran !== "souris") return;
+    var zone = ZONE_PAR_BOUTON[e.button];
+    if (zone) allumer(zone, 450);
+  });
+  document.addEventListener("contextmenu", function (e) {
+    if (etat.ecran === "souris") e.preventDefault();
+  });
+  document.addEventListener("dblclick", function () {
+    if (etat.ecran !== "souris") return;
+    var bulle = $(".bulle-double");
+    bulle.classList.add("actif");
+    clearTimeout(minuteurs.double);
+    minuteurs.double = setTimeout(function () { bulle.classList.remove("actif"); }, 1000);
+  });
+  window.addEventListener("wheel", function () {
+    if (etat.ecran === "souris") allumer("molette", 500);
+  }, { passive: true });
+
+  /* ---------- Limbo : chargé une fois, gardé en pause pendant l'écran clavier ---------- */
+  function viderLimbo() { $("#cadre-limbo").innerHTML = ""; }
+
+  function ouvrirLimbo() {
+    var cadre = $("#cadre-limbo");
+    if (!cadre.querySelector("iframe")) {
+      var iframe = document.createElement("iframe");
+      iframe.src = URL_LIMBO;
+      iframe.title = "Exercices Limbo";
+      iframe.allow = "accelerometer; gyroscope; autoplay; fullscreen";
+      cadre.appendChild(iframe);
+    }
+    var clavier = etat.phaseLimbo === "clavier";
+    $("#titre-limbo").textContent = clavier ? "Exercices du clavier" : "Exercices de la souris";
+    $("#btn-clavier").hidden = clavier;
+    $("#btn-terminer-limbo").hidden = !clavier;
+    afficher("limbo");
+    var iframe2 = cadre.querySelector("iframe");
+    if (iframe2) iframe2.focus();
+  }
+
+  $("#btn-lancer-exercices").addEventListener("click", ouvrirLimbo);
+  $("#btn-clavier").addEventListener("click", function () { afficher("clavier"); });
+  $("#btn-reprendre-limbo").addEventListener("click", function () {
+    etat.phaseLimbo = "clavier";
+    ouvrirLimbo();
+  });
+  $("#btn-terminer-limbo").addEventListener("click", function () {
+    afficher("formulaire");
+    $("#champ-prenom").focus();
+  });
+
+  /* ---------- Formulaire « Mon point de départ » ---------- */
+  function construireCapacites() {
+    var corps = $("#lignes-capacites");
+    corps.innerHTML = "";
+    CAPACITES.forEach(function (texte, i) {
+      var tr = document.createElement("tr");
+      tr.setAttribute("data-ligne", String(i));
+      var th = document.createElement("td");
+      th.textContent = texte;
+      tr.appendChild(th);
+      NIVEAUX_CAPACITE.forEach(function (niveau) {
+        var td = document.createElement("td");
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = "capacite-" + i;
+        input.value = niveau;
+        input.setAttribute("aria-label", texte + " : " + niveau);
+        td.appendChild(input);
+        tr.appendChild(td);
+      });
+      corps.appendChild(tr);
+    });
+  }
+
+  function reinitialiserFormulaire() {
+    $("#formulaire").reset();
+    construireCapacites();
+    $$(".bloc").forEach(function (b) { b.classList.remove("erreur"); });
+    var msg = $("#message-formulaire");
+    msg.className = "message";
+    msg.innerHTML = "";
+    $("#btn-terminer-quand-meme").hidden = true;
+  }
+
+  function lireFormulaire() {
+    var capacites = CAPACITES.map(function (_, i) {
+      var coche = document.querySelector('input[name="capacite-' + i + '"]:checked');
+      return coche ? coche.value : null;
+    });
+    return {
+      prenomTape: $("#champ-prenom").value.trim(),
+      capacites: capacites,
+      equipement: $$('input[name="equipement"]:checked').map(function (c) { return c.value; }),
+      priorite: $("#choix-priorite").value
+    };
+  }
+
+  function verifier(donnees) {
+    var problemes = {};
+    if (!donnees.prenomTape) problemes.prenom = "Écrivez votre prénom (A).";
+    else if (normaliser(donnees.prenomTape) !== normaliser(etat.prenom)) problemes.prenom = "Vérifiez votre prénom (A).";
+    var manquantes = donnees.capacites.filter(function (c) { return !c; }).length;
+    if (manquantes) problemes.capacites = "Répondez à chaque ligne (B) : il en reste " + manquantes + ".";
+    if (!donnees.equipement.length) problemes.equipement = "Cochez au moins une case (C).";
+    if (!donnees.priorite) problemes.priorite = "Faites un choix dans la liste (D).";
+    return problemes;
+  }
+
+  function marquerErreurs(problemes, donnees) {
+    $$(".bloc").forEach(function (b) {
+      b.classList.toggle("erreur", !!problemes[b.getAttribute("data-geste")]);
+    });
+    $$("#lignes-capacites tr").forEach(function (tr) {
+      var i = Number(tr.getAttribute("data-ligne"));
+      tr.classList.toggle("manque", !!problemes.capacites && !donnees.capacites[i]);
+    });
+  }
+
+  $("#formulaire").addEventListener("submit", function (e) {
+    e.preventDefault();
+    etat.essais += 1;
+    var donnees = lireFormulaire();
+    var problemes = verifier(donnees);
+    GESTES.forEach(function (g) {
+      if (!problemes[g.id] && etat.premierOk[g.id] === undefined) etat.premierOk[g.id] = etat.essais;
+    });
+    var liste = Object.keys(problemes).map(function (k) { return problemes[k]; });
+    marquerErreurs(problemes, donnees);
+    var msg = $("#message-formulaire");
+    if (liste.length) {
+      msg.className = "message erreur";
+      msg.innerHTML = "Il manque encore quelque chose :<ul><li>" + liste.join("</li><li>") + "</li></ul>";
+      if (etat.essais >= 2) $("#btn-terminer-quand-meme").hidden = false;
+      return;
+    }
+    terminer(donnees);
+  });
+
+  $("#btn-terminer-quand-meme").addEventListener("click", function () {
+    terminer(lireFormulaire());
+  });
+
+  function statutGeste(id) {
+    var essai = etat.premierOk[id];
+    if (essai === undefined) return "non";
+    return essai === 1 ? "premier" : "aide";
+  }
+
+  function terminer(donnees) {
+    var gestes = {};
+    GESTES.forEach(function (g) { gestes[g.id] = statutGeste(g.id); });
+    var resultats = lire(CLE_RESULTATS, []);
+    resultats.push({
+      prenom: etat.prenom,
+      date: new Date().toISOString(),
+      prenomTape: donnees.prenomTape,
+      gestes: gestes,
+      capacites: donnees.capacites,
+      equipement: donnees.equipement,
+      priorite: donnees.priorite
+    });
+    ecrire(CLE_RESULTATS, resultats);
+    viderLimbo();
+    afficher("fin");
+  }
+
+  /* ---------- Résultats (CoNum) ---------- */
+  function echapper(t) {
+    return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function dateLisible(iso) {
+    try { return new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }); }
+    catch (e) { return iso; }
+  }
+
+  function construireResultats() {
+    var resultats = lire(CLE_RESULTATS, []);
+    var zone = $("#tableau-resultats");
+    if (!resultats.length) { zone.innerHTML = "<p>Aucun résultat pour l'instant.</p>"; return; }
+    var html = '<table class="tableau"><thead><tr><th>Prénom</th><th>Date</th>';
+    GESTES.forEach(function (g) { html += "<th>" + echapper(g.libelle) + "</th>"; });
+    html += "<th>Je me sens capable de…</th><th>Équipement</th><th>Priorité</th></tr></thead><tbody>";
+    resultats.forEach(function (r) {
+      html += "<tr><td>" + echapper(r.prenom) + "</td><td>" + echapper(dateLisible(r.date)) + "</td>";
+      GESTES.forEach(function (g) {
+        var s = r.gestes[g.id];
+        html += '<td class="statut-' + s + '">' + echapper(LIBELLES_STATUT[s]) + "</td>";
+      });
+      html += "<td>" + r.capacites.map(function (c, i) {
+        return echapper(CAPACITES[i]) + " : <strong>" + echapper(c || "sans réponse") + "</strong>";
+      }).join("<br>") + "</td>";
+      html += "<td>" + echapper(r.equipement.join(", ")) + "</td><td>" + echapper(r.priorite) + "</td></tr>";
+    });
+    zone.innerHTML = html + "</tbody></table>";
+  }
+
+  function csv(valeur) {
+    var t = String(valeur == null ? "" : valeur);
+    return /[";\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+
+  $("#btn-telecharger").addEventListener("click", function () {
+    var resultats = lire(CLE_RESULTATS, []);
+    var entetes = ["Prénom", "Date", "Prénom tapé"]
+      .concat(GESTES.map(function (g) { return g.libelle; }))
+      .concat(CAPACITES)
+      .concat(["Équipement", "Priorité"]);
+    var lignes = [entetes.map(csv).join(";")];
+    resultats.forEach(function (r) {
+      lignes.push([r.prenom, dateLisible(r.date), r.prenomTape]
+        .concat(GESTES.map(function (g) { return LIBELLES_STATUT[r.gestes[g.id]]; }))
+        .concat(r.capacites.map(function (c) { return c || ""; }))
+        .concat([r.equipement.join(", "), r.priorite])
+        .map(csv).join(";"));
+    });
+    var blob = new Blob(["﻿" + lignes.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "cycle-initiation-niveau1-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  $("#btn-effacer-resultats").addEventListener("click", function () {
+    if (window.confirm("Effacer tous les résultats enregistrés sur ce poste ?")) {
+      ecrire(CLE_RESULTATS, []);
+      construireResultats();
+    }
+  });
+
+  /* ---------- Démarrage ---------- */
+  construireCapacites();
+  afficher(lire(CLE_PRENOMS, []).length ? "choix" : "preparation");
+})();

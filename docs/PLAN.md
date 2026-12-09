@@ -1,0 +1,256 @@
+# App Cycle Initiation : plan de travail
+
+Document de travail du 9 décembre 2026. Il s'appuie sur les présentations du
+dossier `sources/ppt/` et sur les applications PIMMS existantes (vocabulaire,
+Outil Stats, Ateliers Bureautique).
+
+## Principe
+
+- **Un usager = un parcours** de 4 niveaux, suivi du début à la fin.
+- **Accès usager** : au niveau 1, clic sur son prénom dans la liste du groupe
+  (l'usager ne sait pas encore taper). À partir du niveau 2, connexion par un
+  code de parcours remis par le CoNum. Pas d'e-mail, pas de mot de passe, pas
+  de nom complet (prénom ou pseudo).
+- **Accès CoNum** : liste de ses usagers, avancement, résultats des exercices,
+  évolution entre le questionnaire de début et celui de fin.
+- **Questionnaire de début et de fin** : les mêmes questions aux deux moments,
+  pour mesurer l'évolution de chaque personne.
+- **Exercices** : surtout des simulations dans le navigateur (aucun risque
+  d'abîmer un vrai dossier ou une vraie boîte mail), plus des liens vers
+  l'app vocabulaire et vers Pix.
+
+## Sites d'exercices déjà utilisés
+
+Source : catalogue du portail (`Pimms77Portal/App/portal/src/data/resources.json`,
+catégories « Ateliers - Exercices », « Ateliers - Diagnostic » et « Ateliers -
+Outils ») et liens présents dans les PPT.
+
+| Niveau | Site | Lien |
+|---|---|---|
+| 1 | Limbo, annuaire du web (lié dans les PPT Souris et Initiation PC) | https://mon-annuaire-du-web.fr/limbo/ |
+| 1 | Pix, Utiliser une souris 1 et 2 (le 2 est lié dans le PPT Souris) | https://app.pix.fr/modules/utiliser-souris-ordinateur-1/details |
+| 1 | Pix, Bases du clavier 1 et 2 | https://app.pix.fr/modules/bases-clavier-1/details |
+| 1 | Agile Fingers (saisie au clavier) | https://agilefingers.com/fr/textes |
+| 1-2 | AtelierNum, Clic Formation, TIC Bellouguet | voir le catalogue du portail |
+| 4 | Quiz hameçonnage Google | https://phishingquiz.withgoogle.com/?hl=fr |
+| 4 | Quiz hameçonnage Permis Internet | https://permisinternet.com/permiz/index.html |
+| 4 | Fiche réflexe Cybermalveillance, conseils CNIL | voir le catalogue du portail |
+| Début | Pix ABC Diag (diagnostic) | https://pix.fr/abc-diag |
+
+Conséquence : l'app ne refait pas ces exercices. Elle les propose comme
+étapes du parcours, et ne crée des exercices maison que là où rien n'existe
+(boîte mail et explorateur simulés, petits contrôles de fin de niveau).
+
+Affichage à l'intérieur de l'app (vérifié le 9 décembre 2026) :
+- **Limbo** (https://mon-annuaire-du-web.fr/limbo/) ne l'interdit pas : il
+  est intégré dans l'app. Reste à confirmer en atelier qu'il fonctionne bien
+  ainsi.
+- **Pix** (`X-Frame-Options: SAMEORIGIN`) et **Agile Fingers** (`DENY`)
+  l'interdisent : ils s'ouvrent dans un nouvel onglet, avec un bouton bien
+  visible pour revenir.
+
+Ces sites ne renvoient aucun résultat à l'app. Une étape externe est
+donc validée par l'usager (« J'ai terminé ») ou par le CoNum, et le niveau se
+termine par un court contrôle intégré qui, lui, est noté.
+
+## Les 4 niveaux
+
+Pour chaque niveau : sources, notions, exercices proposés, vocabulaire.
+
+### Niveau 1 : Clavier et souris
+
+Sources : `FS - Initiation PC - Clavier_Souris - YR.pptx`, `2 - Souris.pptx`,
+`2 - Clavier-v2.pptx`.
+
+Notions :
+- l'ordinateur et ses éléments (écran, clavier, souris), les connectiques ;
+- la souris : clic gauche, double-clic, maintenir et glisser, clic droit,
+  molette (défiler, clic molette), formes du pointeur ;
+- les éléments d'une page : lien, bouton, case à cocher, case ronde, menu
+  déroulant, champ ;
+- le clavier : lettres, majuscule (appui et maintien), Alt Gr et les 3
+  symboles par touche, @, accents ^ et ¨, symbole €, zone de texte et barre
+  clignotante, effacer avant et après la barre.
+
+Écrans du niveau 1 (demande du 9 décembre 2026) :
+1. **Bienvenue** : le cycle en 4 étapes, ce qu'on fait aujourd'hui, bouton
+   « Commencer ». Le CoNum clique à la place de l'usager. Aucune saisie.
+2. **La souris** : version simplifiée du support « Souris v2 » (bouton gauche
+   en bleu = j'agis : 1 clic, 2 clics, maintenir ; bouton droit en rose = les
+   options ; molette en orange = faire défiler). Sur l'image de la souris,
+   la zone correspondante s'allume quand l'usager utilise sa vraie souris :
+   clic gauche, clic droit, molette (rotation ou clic). Bouton « Lancer les
+   exercices ».
+3. **Limbo, partie souris** : affiché à l'intérieur de l'app (Limbo n'interdit
+   pas l'affichage intégré, vérifié le 9 décembre 2026).
+4. **Le clavier** : écran de transition par-dessus Limbo, que le CoNum ouvre
+   par un bouton de la barre de l'app. Limbo reste chargé derrière, en pause,
+   et reprend exactement où il était. Version simplifiée du schéma du clavier
+   (lettres, majuscule et cadenas, espace, entrée, retour arrière et suppr,
+   Alt Gr et caractères spéciaux, flèches). Écran de présentation statique :
+   pas de touche qui s'allume, Limbo le fait déjà dans ses exercices.
+5. **Limbo, partie clavier** : retour dans Limbo.
+6. **Questionnaire de début et mini-test réunis** : un seul formulaire dont
+   les éléments sont ceux des diapos 8 à 13 de `2 - Souris.pptx`. L'usager
+   écrit son prénom dans un champ, répond au « je me sens capable de… » avec
+   des cases rondes, coche des cases, choisit dans un menu déroulant, puis
+   clique sur « Valider ». Les réponses servent de point de départ, et la
+   bonne utilisation de chaque élément est notée comme contrôle de fin de
+   niveau.
+
+Limite : l'app ne voit pas ce qui se passe dans Limbo (site d'un autre
+domaine). Elle ne sait pas quand l'usager passe de la souris au clavier :
+c'est le CoNum qui ouvre l'écran clavier au bon moment.
+
+Règle : aucune saisie au clavier avant les exercices de clavier de base.
+L'usager est donc identifié par un clic sur son prénom dans la liste du groupe
+préparée par le CoNum ; le prénom tapé dans le mini-test est comparé à cette
+liste.
+
+Formulaire final « Mon point de départ » (proposition du 9 décembre 2026, à
+valider) :
+
+| Partie | Élément | Contenu | Réussi si |
+|---|---|---|---|
+| A. Mon prénom | Champ | « Écrivez votre prénom » | Le prénom tapé correspond à celui sur lequel le CoNum a cliqué au démarrage, dans la liste du groupe qu'il a préparée (majuscules et accents tolérés) |
+| B. Je me sens capable de… | Cases rondes (Non / Un peu / Oui, avec visages) | 8 phrases, 2 par niveau, voir ci-dessous | Une réponse sur chaque ligne |
+| C. Chez moi, j'ai… | Cases à cocher (plusieurs choix) | Un ordinateur, une tablette, un smartphone, aucun appareil | Au moins une case cochée |
+| D. Ce que je veux apprendre en priorité | Menu déroulant | Faire mes démarches en ligne, garder le contact avec mes proches, chercher un emploi, être plus autonome au quotidien, autre | Un choix fait |
+| E. Valider | Bouton | « Valider » | Clic sur le bouton |
+
+Phrases de la partie B (point de départ de tout le cycle, reposées à la fin) :
+1. Utiliser la souris : cliquer, double-cliquer.
+2. Écrire avec le clavier : majuscules, accents.
+3. Faire une recherche sur internet.
+4. Ranger un fichier dans un dossier.
+5. Envoyer un mail.
+6. Ajouter une pièce jointe à un mail.
+7. Reconnaître un message d'arnaque.
+8. Savoir quoi faire en cas de doute sur un message.
+
+Notation (contrôle de fin de niveau) : 5 gestes (champ, cases rondes, cases
+à cocher, menu déroulant, bouton). Le CoNum voit pour chacun s'il est réussi
+du premier coup, réussi après une aide, ou non réussi. Si un élément manque
+au moment de valider, un message simple montre lequel, sans bloquer.
+
+Vocabulaire : app vocabulaire, niveau numérique, catégorie Matériel, plus le
+lexique de la diapo 21 de `2 - Souris.pptx` (survoler, double-cliquer, lien,
+bouton, case à cocher, menu déroulant, champ, sélectionner).
+
+### Niveau 2 : Navigateur web et explorateur Windows
+
+Sources : `FS - Initiation - Cycle 2.pptx`, `FS - Explorateur de fichier.pptx`,
+`explorateur de fichiers.pptx`.
+
+Notions :
+- le bureau : fichiers, applications, barre des tâches, menu Démarrer,
+  corbeille ; une fenêtre (réduire, plein écran, fermer) ;
+- internet : la comparaison avec la bibliothèque (site, page, navigateur,
+  moteur de recherche), Wi-Fi, Ethernet, données mobiles, les navigateurs ;
+- la fenêtre du navigateur : retour, avance, actualiser, barre d'adresse,
+  onglets, favoris, options (historique, téléchargements) ;
+- faire une recherche, lire un résultat (logo, nom du site, adresse) ;
+- l'explorateur : fichier et dossier, volet de navigation, barre d'adresse,
+  recherche, accès rapide, affichage des icônes, créer, renommer, copier,
+  couper, coller, déplacer, sélection multiple et Ctrl + clic, épingler,
+  corbeille, périphériques externes.
+
+Exercices :
+- montrer sur une fausse fenêtre de navigateur la barre d'adresse, un onglet,
+  le bouton retour, les favoris ;
+- reconnaître dans des résultats de recherche le nom du site et son adresse ;
+- explorateur simulé : créer un dossier dans Documents, y déplacer un
+  fichier, renommer, supprimer puis restaurer depuis la corbeille,
+  sélectionner plusieurs fichiers ;
+- quiz : fichier ou dossier ? quel format (image, document, vidéo) ?
+
+Vocabulaire : niveau numérique, catégories Réseau et Usages.
+
+### Niveau 3 : Mails
+
+Sources : `FS - Créer une adresse GMAIL.pptx`, `FS - Gérer sa boîte GMAIL.pptx`,
+`mail.pptx` (diapos surtout en images : à compléter).
+
+Notions :
+- à quoi sert un mail ; créer une adresse Gmail (caractères autorisés, mot de
+  passe de 8 caractères au moins, vérification par téléphone, adresse de
+  récupération) ;
+- la boîte : recherche, nouveau message, volet de navigation (reçus,
+  envoyés, brouillons, indésirables, corbeille), volet de lecture ;
+- rédiger : destinataire, CC, CCI, objet, corps du message, pièce jointe,
+  lien ; répondre, transférer ; classer et rechercher un message.
+
+Exercices :
+- choisir une adresse mail valide parmi plusieurs propositions ;
+- boîte mail simulée : écrire un message à une adresse donnée avec un objet,
+  joindre un fichier, répondre, transférer, retrouver un message reçu, le
+  ranger dans un dossier ;
+- remettre dans l'ordre les étapes de création d'une adresse.
+
+Vocabulaire : niveau numérique, catégorie Messagerie.
+
+### Niveau 4 : Sécurité
+
+Source : `FS - Arnaques en ligne.pptx`.
+
+Notions :
+- fake news : définition, signes qui doivent faire douter, vérifier (Qui ?
+  Quand ? Où ? Ailleurs ?), images et vidéos détournées ou créées par IA ;
+- arnaques : ce que cherche l'arnaqueur (argent, mot de passe, coordonnées
+  bancaires, codes), les leviers (urgence, peur, récompense, fausse autorité) ;
+- la règle « urgence + lien + demande d'information = je m'arrête et je
+  vérifie » ; faux cadeau, fausse banque, faux proche ;
+- que faire après une erreur ; le réflexe Stop, je regarde, je vérifie, je
+  ne clique pas, je contacte.
+
+Exercices externes (déjà utilisés) : quiz hameçonnage Google, quiz Permis
+Internet ; ressources : fiche réflexe Cybermalveillance, conseils CNIL.
+
+Exercices intégrés :
+- « Que feriez-vous ? » : les 4 situations de la présentation (WhatsApp, SMS
+  cadeau, photo sans source, banque qui demande le code) ;
+- vrai ou faux (diapo 18) ;
+- repérer les signaux d'alerte dans un faux SMS ou un faux mail ;
+- remettre dans l'ordre les étapes à suivre après une arnaque.
+
+Vocabulaire : à créer (arnaque, lien, code, mot de passe, source, vérifier).
+Le mot de passe est déjà dans la catégorie Usages.
+
+## Questionnaire de début et de fin
+
+Mêmes questions aux deux moments, en deux parties :
+- **Je me sens capable de…** : les 8 phrases du formulaire final du niveau 1
+  (2 par niveau), avec 3 visages (non, un peu, oui).
+- **Petit test** : une question pratique par niveau, notée automatiquement,
+  sauf pour le niveau 1 où le mini-test « formulaire » en tient lieu.
+
+Le questionnaire de début est passé à la fin de la première séance, réuni
+avec le mini-test du niveau 1 en un seul formulaire (voir le niveau 1).
+
+Le CoNum voit, par usager et par groupe, les réponses du début à côté de
+celles de la fin.
+
+La satisfaction peut rester dans Microsoft Forms, déjà importé dans
+Outil Stats.
+
+## Côté technique
+
+- Modifier l'app vocabulaire pour qu'un lien ouvre directement un niveau et
+  une catégorie (par exemple `?niveau=numerique&cat=Messagerie`).
+- Exercices en simulation dans le navigateur, sur le modèle des diapos.
+- Hébergement et base de données : à décider (voir ci-dessous).
+
+## Points à décider
+
+1. Hébergement : dans Outil Stats (comptes CoNum, base et règles de
+   confidentialité déjà en place) ou application à part. À trancher avant
+   l'étape 2 (comptes et suivi), pas avant la maquette.
+2. Les diapos de `mail.pptx` sont surtout des images : y a-t-il une version
+   avec le texte, ou faut-il les décrire ?
+3. Formulaire final du niveau 1 : proposition à valider (voir niveau 1).
+
+Décidé le 9 décembre 2026 :
+- ordre du cycle : 1 Clavier / Souris, 2 Navigateur web / Explorateur
+  Windows, 3 Mails, 4 Sécurité ;
+- on commence par le niveau 1, d'abord sous forme de maquette sans serveur
+  testée en atelier.
