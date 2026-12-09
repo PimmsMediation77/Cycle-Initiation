@@ -236,7 +236,11 @@ Outil Stats.
 ## Côté technique
 
 - Modifier l'app vocabulaire pour qu'un lien ouvre directement un niveau et
-  une catégorie (par exemple `?niveau=numerique&cat=Messagerie`).
+  une catégorie (par exemple `?niveau=numerique&cat=Messagerie`). Adresse de
+  l'app depuis le 9 décembre 2026 :
+  https://pimmsmediation77.github.io/Ateliers-Vocabulaire/ (dépôt
+  `PimmsMediation77/Ateliers-Vocabulaire`). L'ancienne adresse sur
+  `karma-yrb` ne doit plus être utilisée.
 - Exercices en simulation dans le navigateur, sur le modèle des diapos.
 - Hébergement et base de données : à décider (voir ci-dessous).
 

@@ -301,3 +301,9 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
   .clavier-droite { width: auto; flex-direction: row; justify-content: center; }
   .legende-clavier { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- Code de séance (liaison Outil Stats) ---------- */
+.form-code { display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
+.form-code label { font-weight: 600; }
+.champ-code { font-size: 2rem; letter-spacing: 0.15em; text-transform: uppercase; text-align: center; font-family: ui-monospace, Consolas, monospace; }
+.conum-envoi { margin: 8px 0 0; font-size: 0.85rem; color: var(--texte-doux, #4a5868); }

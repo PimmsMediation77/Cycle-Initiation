@@ -1,17 +1,25 @@
-/* Cycle Initiation : maquette du niveau 1 (sans serveur).
-   Les prénoms du groupe et les résultats restent dans le navigateur (localStorage). */
+/* Cycle Initiation : niveau 1, relié à Outil Stats.
+   Le CoNum saisit sur le poste le code de la séance du jour (ouverte dans Outil Stats) :
+   le poste reçoit les prénoms du groupe. Les résultats sont gardés dans le navigateur
+   (localStorage) puis envoyés à Outil Stats ; sans réseau, ils attendent et repartent plus tard. */
 (function () {
   "use strict";
 
   var URL_LIMBO = "https://mon-annuaire-du-web.fr/limbo/";
   /* Serveur Outil Stats (Render) : il s'endort quand personne ne s'en sert.
      On l'appelle dès l'ouverture de l'app pour qu'il soit prêt à la fin de la séance. */
-  var URL_REVEIL_SERVEUR = "https://pimms-stats-api.onrender.com/api/health";
-  var CLE_PRENOMS = "cycle-initiation.prenoms";
+  var URL_API = "https://pimms-stats-api.onrender.com/api";
+  var URL_REVEIL_SERVEUR = URL_API + "/health";
   var CLE_RESULTATS = "cycle-initiation.resultats";
-  /* Copie locale du suivi de chaque usager : il revient sur la même machine.
-     Elle sera envoyée à Outil Stats quand la liaison existera (champ aSynchroniser). */
+  /* Copie locale du suivi de chaque usager (il revient sur la même machine) : reprise où il
+     s'était arrêté, même sans réseau. Clé : identifiant de l'usager dans Outil Stats. */
   var CLE_DOSSIERS = "cycle-initiation.dossiers";
+  /* Séance ouverte sur ce poste : jeton, niveau, expiration, prénoms du groupe. */
+  var CLE_SEANCE = "cycle-initiation.seance";
+  /* Résultats en attente d'envoi à Outil Stats, chacun avec le jeton de sa séance. */
+  var CLE_FILE = "cycle-initiation.a-envoyer";
+  /* Résultats qu'Outil Stats a refusés (code fermé, usager retiré) : gardés pour mémoire. */
+  var CLE_REFUSES = "cycle-initiation.refuses";
 
   /* Étapes du niveau 1, dans l'ordre. */
   var ETAPES_N1 = [
@@ -46,6 +54,7 @@
 
   var etat = {
     prenom: null,
+    usager: null,
     ecran: null,
     phaseLimbo: "souris",
     essais: 0,
@@ -83,31 +92,36 @@
   /* ---------- Copie locale du suivi (un dossier par usager) ---------- */
   function lireDossiers() { return lire(CLE_DOSSIERS, {}); }
 
-  function dossierDe(prenom) {
-    var d = lireDossiers()[prenom];
-    return d || { prenom: prenom, creeLe: new Date().toISOString(), niveaux: { "1": { etapes: {} } } };
+  function cleDossier(usager) { return "u" + usager.id; }
+
+  function dossierDe(usager) {
+    var d = lireDossiers()[cleDossier(usager)];
+    return d || { usagerId: usager.id, prenom: usager.prenom, creeLe: new Date().toISOString(), niveaux: { "1": { etapes: {} } } };
   }
 
   function enregistrerDossier(dossier) {
     var tous = lireDossiers();
     dossier.modifieLe = new Date().toISOString();
-    dossier.aSynchroniser = true;
-    tous[dossier.prenom] = dossier;
+    tous["u" + dossier.usagerId] = dossier;
     ecrire(CLE_DOSSIERS, tous);
   }
 
   function noterEtape(idEtape) {
-    if (!etat.prenom) return;
-    var d = dossierDe(etat.prenom);
+    if (!etat.usager) return;
+    var d = dossierDe(etat.usager);
     var n1 = d.niveaux["1"];
-    if (!n1.etapes[idEtape]) n1.etapes[idEtape] = new Date().toISOString();
+    if (!n1.etapes[idEtape]) {
+      n1.etapes[idEtape] = new Date().toISOString();
+      // Première fois que l'usager atteint cette étape : Outil Stats en garde trace.
+      mettreEnFile("n1-" + idEtape, { statut: "atteinte" });
+    }
     // Étape la plus avancée atteinte (sert à la reprise).
     ETAPES_N1.forEach(function (e) { if (n1.etapes[e.id]) n1.derniereEtape = e.id; });
     enregistrerDossier(d);
   }
 
-  function avancementN1(prenom) {
-    var d = lireDossiers()[prenom];
+  function avancementN1(usager) {
+    var d = lireDossiers()[cleDossier(usager)];
     if (!d) return { faites: 0, termine: false, derniere: null };
     var n1 = d.niveaux["1"];
     return {
@@ -151,7 +165,7 @@
 
   function ecranParDefaut() {
     if (etat.prenom) return "bienvenue";
-    return lire(CLE_PRENOMS, []).length ? "choix" : "preparation";
+    return seanceDuPoste() ? "choix" : "preparation";
   }
 
   function rendre() {
@@ -191,7 +205,7 @@
 
     if (nom === "choix") construireChoix();
     if (nom === "resultats") construireResultats();
-    if (nom === "preparation") $("#liste-prenoms").value = lire(CLE_PRENOMS, []).join("\n");
+    if (nom === "preparation") construireEcranCode();
     if (nom === "bienvenue") construireBienvenue();
     if (nom === "formulaire") $("#champ-prenom").focus();
     window.scrollTo(0, 0);
@@ -237,39 +251,106 @@
     }
     // Formulaire bloqué : le CoNum peut le terminer avec ce qui est rempli.
     $("#btn-terminer-quand-meme").hidden = !(surFormulaire && etat.essais >= 1);
+    majTexteEnvoi();
   }
 
-  /* ---------- Préparation et choix du prénom ---------- */
-  $("#btn-enregistrer-liste").addEventListener("click", function () {
-    var prenoms = $("#liste-prenoms").value.split("\n")
-      .map(function (p) { return p.trim(); })
-      .filter(function (p, i, tous) { return p && tous.indexOf(p) === i; });
-    ecrire(CLE_PRENOMS, prenoms);
-    aller(prenoms.length ? "choix" : "preparation");
+  /* ---------- Code de séance et choix du prénom ---------- */
+  function construireEcranCode() {
+    var s = seanceDuPoste();
+    var texte = $("#texte-seance-poste");
+    texte.textContent = s
+      ? "Séance ouverte : groupe « " + s.groupe + " », niveau " + s.niveau + ", jusqu'à " + heureLisible(s.expire_at) +
+        ". Pour une autre séance, saisissez son code."
+      : "Saisissez le code affiché dans Outil Stats, rubrique « Cycle d'initiation ».";
+    if (ouvertureEnCours) return; // message « Connexion… » en cours : on le laisse
+    var msg = $("#message-code");
+    msg.className = "message";
+    msg.textContent = "";
+    $("#champ-code").value = "";
+    $("#champ-code").focus();
+  }
+
+  $("#form-code").addEventListener("submit", function (e) {
+    e.preventDefault();
+    ouvrirSeance($("#champ-code").value);
   });
+
+  var ouvertureEnCours = false;
+
+  function ouvrirSeance(code) {
+    var msg = $("#message-code");
+    var bouton = $("#btn-ouvrir-seance");
+    code = String(code || "").toUpperCase().replace(/[\s-]/g, "");
+    if (code.length !== 6) {
+      msg.className = "message erreur";
+      msg.textContent = "Le code compte 6 caractères (lettres et chiffres).";
+      return;
+    }
+    msg.className = "message";
+    msg.textContent = "Connexion à Outil Stats… (jusqu'à une minute si le serveur se réveille)";
+    bouton.disabled = true;
+    ouvertureEnCours = true;
+    appelApi("POST", "/cycle/poste/ouvrir", null, { code: code })
+      .then(function (rep) {
+        if (!rep.ok) {
+          msg.className = "message erreur";
+          msg.textContent = rep.corps && rep.corps.error ? rep.corps.error : "Code refusé.";
+          return;
+        }
+        ecrire(CLE_SEANCE, rep.corps);
+        // Une autre séance (autre groupe) : la personne de l'onglet n'est plus valable.
+        oublierPersonne();
+        aller("choix");
+      })
+      .catch(function () {
+        msg.className = "message erreur";
+        msg.textContent = "Outil Stats ne répond pas. Vérifiez la connexion internet puis réessayez.";
+      })
+      .then(function () { bouton.disabled = false; ouvertureEnCours = false; });
+  }
 
   function construireChoix() {
     var grille = $("#grille-prenoms");
-    var prenoms = lire(CLE_PRENOMS, []);
+    var s = seanceDuPoste();
     grille.innerHTML = "";
-    if (!prenoms.length) {
-      grille.innerHTML = "<p>Aucun prénom. Préparez d'abord la liste du groupe.</p>";
-      return;
+    if (!s) { aller("preparation", true); return; }
+    if (!s.usagers.length) {
+      grille.innerHTML = "<p>Aucun usager dans ce groupe. Ajoutez les prénoms dans Outil Stats, puis revenez ici.</p>";
     }
-    prenoms.forEach(function (p) {
-      var av = avancementN1(p);
+    s.usagers.forEach(function (u) {
+      var av = avancementN1(u);
       var b = document.createElement("button");
       b.className = "bouton" + (av.termine ? " fait" : "");
-      b.appendChild(document.createTextNode(p));
+      b.appendChild(document.createTextNode(u.prenom));
       var info = document.createElement("small");
       info.className = "avancement";
       info.textContent = av.termine ? "✓ Niveau 1 terminé"
         : av.faites ? "Niveau 1 : " + av.faites + " étape" + (av.faites > 1 ? "s" : "") + " sur " + ETAPES_N1.length
         : "Pas encore commencé";
       b.appendChild(info);
-      b.addEventListener("click", function () { demarrer(p); });
+      b.addEventListener("click", function () { demarrer(u); });
       grille.appendChild(b);
     });
+    relireSeance();
+  }
+
+  /* Prénoms à jour (un usager ajouté en cours de séance), sans bloquer l'écran. */
+  function relireSeance() {
+    var s = seanceDuPoste();
+    if (!s) return;
+    appelApi("GET", "/cycle/poste/seance", s.jeton).then(function (rep) {
+      // Code fermé par le CoNum (ou nouveau code ouvert) : le poste redemande un code.
+      if (rep.statut === 401) {
+        ecrire(CLE_SEANCE, null);
+        if (etat.ecran === "choix") aller("preparation", true);
+        return;
+      }
+      if (!rep.ok) return;
+      var avant = s.usagers.map(function (u) { return u.id; }).join(",");
+      ecrire(CLE_SEANCE, rep.corps);
+      var apres = rep.corps.usagers.map(function (u) { return u.id; }).join(",");
+      if (avant !== apres && etat.ecran === "choix") construireChoix();
+    }).catch(function () { /* hors ligne : la liste gardée suffit */ });
   }
 
   function libelleEtape(id) {
@@ -279,7 +360,9 @@
   }
 
   /* Prépare l'app pour une personne (choix du CoNum ou rechargement de l'onglet). */
-  function installerPersonne(prenom) {
+  function installerPersonne(usager) {
+    var prenom = usager.prenom;
+    etat.usager = usager;
     etat.prenom = prenom;
     etat.phaseLimbo = "souris";
     etat.ecranUsager = null;
@@ -290,15 +373,22 @@
     reinitialiserFormulaire();
   }
 
-  function demarrer(prenom) {
-    installerPersonne(prenom);
-    try { sessionStorage.setItem(CLE_SESSION, prenom); } catch (e) { /* ignoré */ }
+  function demarrer(usager) {
+    installerPersonne(usager);
+    try { sessionStorage.setItem(CLE_SESSION, String(usager.id)); } catch (e) { /* ignoré */ }
     aller("bienvenue");
+  }
+
+  function oublierPersonne() {
+    etat.usager = null;
+    etat.prenom = null;
+    etat.ecranUsager = null;
+    try { sessionStorage.removeItem(CLE_SESSION); } catch (e) { /* ignoré */ }
   }
 
   /* ---------- Bienvenue : tient compte de l'avancement ---------- */
   function construireBienvenue() {
-    var av = avancementN1(etat.prenom);
+    var av = avancementN1(etat.usager);
     var enCours = !av.termine && av.derniere && av.derniere !== "bienvenue";
     etat.reprise = enCours ? av.derniere : null;
 
@@ -527,11 +617,19 @@
     var resultats = lire(CLE_RESULTATS, []);
     resultats.push(resultat);
     ecrire(CLE_RESULTATS, resultats);
-    // Copie dans le dossier local de l'usager.
-    var d = dossierDe(etat.prenom);
+    // Copie dans le dossier local de l'usager, et envoi à Outil Stats.
+    var d = dossierDe(etat.usager);
     d.niveaux["1"].resultat = resultat;
     d.niveaux["1"].termineLe = resultat.date;
     enregistrerDossier(d);
+    mettreEnFile("n1-point-de-depart", {
+      statut: "fait",
+      prenomTape: resultat.prenomTape,
+      gestes: resultat.gestes,
+      capacites: resultat.capacites,
+      equipement: resultat.equipement,
+      priorite: resultat.priorite
+    });
     viderLimbo();
     // Remplace la route du formulaire : « Retour » ne le fait pas renvoyer une 2e fois.
     aller("fin", true);
@@ -542,6 +640,11 @@
     return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
+  }
+
+  function heureLisible(iso) {
+    try { return new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return iso; }
   }
 
   function dateLisible(iso) {
@@ -606,12 +709,146 @@
     }
   });
 
+  /* ---------- Liaison Outil Stats ---------- */
+
+  /* Séance de ce poste, tant qu'elle est ouverte (jusqu'à minuit le jour de la séance). */
+  function seanceDuPoste() {
+    var s = lire(CLE_SEANCE, null);
+    if (!s || !s.jeton || !Array.isArray(s.usagers)) return null;
+    return new Date(s.expire_at).getTime() > Date.now() ? s : null;
+  }
+
+  /* Appel à l'API ; résout { ok, statut, corps } ou rejette si le réseau ne répond pas. */
+  function appelApi(methode, chemin, jeton, corps) {
+    var entetes = { "Content-Type": "application/json" };
+    if (jeton) entetes.Authorization = "Bearer " + jeton;
+    return fetch(URL_API + chemin, {
+      method: methode,
+      headers: entetes,
+      body: corps ? JSON.stringify(corps) : undefined,
+      cache: "no-store"
+    }).then(function (rep) {
+      return rep.json().catch(function () { return null; }).then(function (json) {
+        return { ok: rep.ok, statut: rep.status, corps: json };
+      });
+    });
+  }
+
+  function identifiantUnique() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var o = new Uint8Array(16);
+    crypto.getRandomValues(o);
+    o[6] = (o[6] & 0x0f) | 0x40;
+    o[8] = (o[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(o, function (b) { return (b + 0x100).toString(16).slice(1); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+
+  /* Garde un résultat pour Outil Stats ; il part dès que possible. */
+  function mettreEnFile(etape, donnees) {
+    var s = seanceDuPoste();
+    if (!s || !etat.usager) return;
+    var file = lire(CLE_FILE, []);
+    file.push({
+      client_id: identifiantUnique(),
+      jeton: s.jeton,
+      usager_id: etat.usager.id,
+      etape: etape,
+      donnees: donnees,
+      fait_at: new Date().toISOString()
+    });
+    ecrire(CLE_FILE, file);
+    planifierEnvoi(1500);
+  }
+
+  var envoiEnCours = false;
+  var minuteurEnvoi = null;
+
+  function planifierEnvoi(delai) {
+    clearTimeout(minuteurEnvoi);
+    minuteurEnvoi = setTimeout(envoyer, delai);
+  }
+
+  function retirerDeLaFile(ids, refuses) {
+    var file = lire(CLE_FILE, []);
+    var gardes = [];
+    var refusesListe = lire(CLE_REFUSES, []);
+    file.forEach(function (r) {
+      if (ids.indexOf(r.client_id) < 0) gardes.push(r);
+      else if (refuses.indexOf(r.client_id) >= 0) refusesListe.push(r);
+    });
+    ecrire(CLE_FILE, gardes);
+    if (refuses.length) ecrire(CLE_REFUSES, refusesListe);
+  }
+
+  /* Envoie la file, par séance et par paquets de 200. En cas d'échec réseau ou de serveur
+     indisponible, tout reste en file et repart plus tard. */
+  function envoyer() {
+    if (envoiEnCours) return;
+    var file = lire(CLE_FILE, []);
+    if (!file.length) { majTexteEnvoi(); return; }
+    envoiEnCours = true;
+    var jeton = file[0].jeton;
+    var paquet = file.filter(function (r) { return r.jeton === jeton; }).slice(0, 200);
+    var corps = paquet.map(function (r) {
+      return { client_id: r.client_id, usager_id: r.usager_id, etape: r.etape, donnees: r.donnees, fait_at: r.fait_at };
+    });
+    appelApi("POST", "/cycle/poste/resultats", jeton, { resultats: corps })
+      .then(function (rep) {
+        var ids = paquet.map(function (r) { return r.client_id; });
+        if (rep.ok) {
+          var refuses = rep.corps.refuses || [];
+          retirerDeLaFile(rep.corps.acceptes.concat(refuses), refuses);
+          return true;
+        }
+        // Code fermé ou trop ancien, ou données refusées : inutile de réessayer ce paquet.
+        if (rep.statut === 401 || rep.statut === 400) {
+          retirerDeLaFile(ids, ids);
+          return true;
+        }
+        return false; // lecture seule (423), trop d'envois (429), serveur indisponible : plus tard
+      })
+      .catch(function () { return false; })
+      .then(function (continuer) {
+        envoiEnCours = false;
+        majTexteEnvoi();
+        if (continuer && lire(CLE_FILE, []).length) planifierEnvoi(200);
+        else if (lire(CLE_FILE, []).length) planifierEnvoi(60000);
+      });
+  }
+
+  function majTexteEnvoi() {
+    var el = $("#texte-envoi");
+    var attente = lire(CLE_FILE, []).length;
+    var refuses = lire(CLE_REFUSES, []).length;
+    var s = seanceDuPoste();
+    var morceaux = [];
+    morceaux.push(s ? "Séance : " + s.groupe + ", niveau " + s.niveau + "." : "Aucune séance ouverte sur ce poste.");
+    morceaux.push(attente ? attente + " résultat" + (attente > 1 ? "s" : "") + " en attente d'envoi." : "Tout est envoyé à Outil Stats.");
+    if (refuses) morceaux.push(refuses + " refusé" + (refuses > 1 ? "s" : "") + " par Outil Stats (code fermé).");
+    el.textContent = morceaux.join(" ");
+  }
+
+  window.addEventListener("online", function () { planifierEnvoi(500); });
+
   /* ---------- Démarrage ---------- */
   reveillerServeur();
   construireCapacites();
   // Personne déjà au poste dans cet onglet (rechargement de la page) : on la garde.
   var personne = null;
   try { personne = sessionStorage.getItem(CLE_SESSION); } catch (e) { /* ignoré */ }
-  if (personne && lire(CLE_PRENOMS, []).indexOf(personne) >= 0) installerPersonne(personne);
-  rendre();
+  var seanceOuverte = seanceDuPoste();
+  if (personne && seanceOuverte) {
+    seanceOuverte.usagers.forEach(function (u) { if (String(u.id) === personne) installerPersonne(u); });
+  }
+  // Lien avec le code (?code=K7P2QX) : ouverture directe, puis le code quitte l'adresse.
+  var codeDansLien = new URLSearchParams(location.search).get("code");
+  if (codeDansLien) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    aller("preparation", true);
+    ouvrirSeance(codeDansLien);
+  } else {
+    rendre();
+  }
+  planifierEnvoi(3000);
 })();

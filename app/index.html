@@ -19,9 +19,10 @@
   <div class="conum-menu" id="conum-menu" hidden>
     <p class="conum-poste" id="texte-seance">Personne n'est au poste.</p>
     <button class="conum-item" data-aller="choix">👤 Qui est au poste ?</button>
-    <button class="conum-item" data-aller="preparation">📝 Liste du groupe</button>
+    <button class="conum-item" data-aller="preparation">🔑 Code de séance</button>
     <button class="conum-item" data-aller="resultats">📊 Résultats</button>
     <button class="conum-item conum-alerte" id="btn-terminer-quand-meme" hidden>✔ Terminer son formulaire quand même</button>
+    <p class="conum-envoi" id="texte-envoi"></p>
     <p class="conum-version">Version <span id="app-version">0.1.0</span></p>
   </div>
 </div>
@@ -29,15 +30,21 @@
 <!-- Écrans CoNum : retour à l'atelier en cours -->
 <button class="bouton bouton-secondaire bouton-petit retour-atelier" id="btn-retour-atelier" hidden>← Retour à l'atelier</button>
 
-<!-- ============ Liste du groupe (CoNum) ============ -->
+<!-- ============ Code de séance (CoNum) ============
+     Le CoNum ouvre la séance du jour dans Outil Stats (rubrique Cycle d'initiation) et saisit
+     ici le code affiché. Le poste reçoit la liste des prénoms du groupe. -->
 <section class="ecran ecran-conum" data-ecran="preparation">
   <div class="conteneur">
-    <h1>Liste du groupe</h1>
-    <p>Écrivez les prénoms du groupe, un par ligne.</p>
-    <textarea id="liste-prenoms" rows="8" placeholder="Marie&#10;Ahmed&#10;Josiane"></textarea>
-    <div class="actions">
-      <button class="bouton" id="btn-enregistrer-liste">Enregistrer la liste</button>
-    </div>
+    <h1>Code de séance</h1>
+    <p id="texte-seance-poste">Saisissez le code affiché dans Outil Stats, rubrique « Cycle d'initiation ».</p>
+    <form id="form-code" class="form-code" novalidate>
+      <label for="champ-code">Code de séance</label>
+      <input type="text" id="champ-code" class="champ-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7P 2QX">
+      <div class="actions">
+        <button class="bouton" type="submit" id="btn-ouvrir-seance">Ouvrir la séance</button>
+      </div>
+      <div id="message-code" class="message" role="status" aria-live="polite"></div>
+    </form>
   </div>
 </section>
 
