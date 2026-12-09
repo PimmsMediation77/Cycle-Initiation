@@ -117,29 +117,109 @@
     };
   }
 
-  /* ---------- Navigation ---------- */
-  var ETAPE_PAR_ECRAN = { bienvenue: "bienvenue", souris: "souris", clavier: "clavier", formulaire: "formulaire" };
+  /* ---------- Routes ----------
+     Espace CoNum : #/conum/...  ·  Parcours usager : #/niveau-1/...
+     La personne au poste est gardée pour l'onglet (sessionStorage) : un rechargement
+     reste sur le même écran ; fermer l'onglet oblige à rechoisir la personne. */
+  var ROUTES = {
+    conum: "#/conum",
+    choix: "#/conum/qui-est-au-poste",
+    preparation: "#/conum/liste-du-groupe",
+    resultats: "#/conum/resultats",
+    bienvenue: "#/niveau-1",
+    souris: "#/niveau-1/souris",
+    "limbo-souris": "#/niveau-1/exercices-souris",
+    clavier: "#/niveau-1/clavier",
+    "limbo-clavier": "#/niveau-1/exercices-clavier",
+    formulaire: "#/niveau-1/point-de-depart",
+    fin: "#/niveau-1/bravo"
+  };
+  var ECRANS_CONUM = ["conum", "choix", "preparation", "resultats"];
+  var CLE_SESSION = "cycle-initiation.session";
+
+  function ecranDeLaRoute(hash) {
+    for (var nom in ROUTES) if (ROUTES[nom] === hash) return nom;
+    return null;
+  }
+
+  function aller(nom, remplacer) {
+    var hash = ROUTES[nom];
+    if (!hash) return;
+    if (location.hash === hash) { rendre(); return; }
+    if (remplacer) location.replace(location.pathname + location.search + hash);
+    else location.hash = hash;
+  }
+
+  function ecranParDefaut() {
+    if (etat.prenom) return "bienvenue";
+    return lire(CLE_PRENOMS, []).length ? "choix" : "preparation";
+  }
+
+  function rendre() {
+    var nom = ecranDeLaRoute(location.hash);
+    if (!nom) { aller(ecranParDefaut(), true); return; }
+    // Parcours usager sans personne au poste : retour au choix de la personne.
+    if (ECRANS_CONUM.indexOf(nom) < 0 && !etat.prenom) { aller(ecranParDefaut(), true); return; }
+    afficher(nom);
+  }
+
+  window.addEventListener("hashchange", rendre);
 
   function afficher(nom) {
+    var conum = ECRANS_CONUM.indexOf(nom) >= 0;
+    var limbo = nom === "limbo-souris" || nom === "limbo-clavier";
     etat.ecran = nom;
-    if (ETAPE_PAR_ECRAN[nom]) noterEtape(ETAPE_PAR_ECRAN[nom]);
-    if (nom === "limbo") noterEtape(etat.phaseLimbo === "clavier" ? "limbo-clavier" : "limbo-souris");
+    if (!conum) {
+      etat.ecranUsager = nom;
+      if (limbo) etat.phaseLimbo = nom === "limbo-clavier" ? "clavier" : "souris";
+      if (nom === "clavier") etat.phaseLimbo = "clavier";
+      if (nom !== "fin") noterEtape(nom);
+    }
     $$(".ecran").forEach(function (el) {
       el.classList.toggle("actif", el.getAttribute("data-ecran") === nom);
     });
-    var limboVisible = nom === "limbo";
-    $("#ecran-limbo").classList.toggle("visible", limboVisible);
-    $("#ecran-limbo").setAttribute("aria-hidden", limboVisible ? "false" : "true");
+    $("#ecran-limbo").classList.toggle("visible", limbo);
+    $("#ecran-limbo").setAttribute("aria-hidden", limbo ? "false" : "true");
+    if (limbo) preparerLimbo();
+
+    // Espace CoNum : barre de menu ; écrans usager : seulement le petit bouton d'accès.
+    $("#nav-conum").hidden = !conum;
+    $("#acces-conum").hidden = conum || limbo;
+    $$(".nav-lien").forEach(function (b) { b.classList.toggle("actif", b.getAttribute("data-aller") === nom); });
+    $("#btn-retour-atelier").hidden = !etat.prenom;
+
+    if (nom === "conum") construireAccueilConum();
     if (nom === "choix") construireChoix();
     if (nom === "resultats") construireResultats();
     if (nom === "preparation") $("#liste-prenoms").value = lire(CLE_PRENOMS, []).join("\n");
+    if (nom === "bienvenue") construireBienvenue();
+    if (nom === "formulaire") $("#champ-prenom").focus();
     window.scrollTo(0, 0);
   }
 
   document.addEventListener("click", function (e) {
     var cible = e.target.closest("[data-aller]");
-    if (cible) afficher(cible.getAttribute("data-aller"));
+    if (cible) aller(cible.getAttribute("data-aller"));
   });
+
+  /* ---------- Accueil CoNum ---------- */
+  function retourAtelier() { aller(etat.ecranUsager || "bienvenue"); }
+  $("#btn-retour-atelier").addEventListener("click", retourAtelier);
+  $("#btn-retour-atelier-2").addEventListener("click", retourAtelier);
+
+  function construireAccueilConum() {
+    var texte = $("#texte-seance");
+    var surFormulaire = etat.prenom && etat.ecranUsager === "formulaire";
+    if (etat.prenom) {
+      texte.innerHTML = "Au poste : <strong>" + echapper(etat.prenom) + "</strong> · écran « " +
+        echapper(libelleEtape(etat.ecranUsager === "fin" ? "fin" : etat.ecranUsager || "bienvenue")) + " ».";
+    } else {
+      texte.textContent = "Personne n'est au poste pour l'instant. Choisissez la personne dans « Qui est au poste ? ».";
+    }
+    $("#btn-retour-atelier-2").hidden = !etat.prenom;
+    // Formulaire bloqué : le CoNum peut le terminer avec ce qui est rempli.
+    $("#btn-terminer-quand-meme").hidden = !(surFormulaire && etat.essais >= 1);
+  }
 
   /* ---------- Préparation et choix du prénom ---------- */
   $("#btn-enregistrer-liste").addEventListener("click", function () {
@@ -147,7 +227,7 @@
       .map(function (p) { return p.trim(); })
       .filter(function (p, i, tous) { return p && tous.indexOf(p) === i; });
     ecrire(CLE_PRENOMS, prenoms);
-    afficher(prenoms.length ? "choix" : "preparation");
+    aller(prenoms.length ? "choix" : "preparation");
   });
 
   function construireChoix() {
@@ -175,37 +255,81 @@
   }
 
   function libelleEtape(id) {
+    if (id === "fin") return "Bravo";
     for (var i = 0; i < ETAPES_N1.length; i++) if (ETAPES_N1[i].id === id) return ETAPES_N1[i].libelle;
     return id;
   }
 
-  function demarrer(prenom) {
-    var av = avancementN1(prenom);
+  /* Prépare l'app pour une personne (choix du CoNum ou rechargement de l'onglet). */
+  function installerPersonne(prenom) {
     etat.prenom = prenom;
     etat.phaseLimbo = "souris";
+    etat.ecranUsager = null;
     etat.essais = 0;
     etat.premierOk = {};
     $$(".prenom-courant").forEach(function (el) { el.textContent = prenom; });
     viderLimbo();
     reinitialiserFormulaire();
-    // Proposer de reprendre là où la personne s'était arrêtée (niveau non terminé).
-    var reprise = $("#btn-reprendre");
-    etat.reprise = !av.termine && av.derniere && av.derniere !== "bienvenue" ? av.derniere : null;
-    reprise.hidden = !etat.reprise;
-    if (etat.reprise) reprise.textContent = "Reprendre où j'en étais : " + libelleEtape(etat.reprise);
-    afficher("bienvenue");
   }
 
-  function reprendre() {
-    var id = etat.reprise;
-    if (id === "limbo-souris" || id === "limbo-clavier") {
-      etat.phaseLimbo = id === "limbo-clavier" ? "clavier" : "souris";
-      ouvrirLimbo();
-    } else {
-      if (id === "clavier") etat.phaseLimbo = "clavier";
-      afficher(id);
-    }
+  function demarrer(prenom) {
+    installerPersonne(prenom);
+    try { sessionStorage.setItem(CLE_SESSION, prenom); } catch (e) { /* ignoré */ }
+    aller("bienvenue");
   }
+
+  /* ---------- Bienvenue : tient compte de l'avancement ---------- */
+  function construireBienvenue() {
+    var av = avancementN1(etat.prenom);
+    var enCours = !av.termine && av.derniere && av.derniere !== "bienvenue";
+    etat.reprise = enCours ? av.derniere : null;
+
+    var texte = $("#texte-bienvenue");
+    if (av.termine) {
+      texte.innerHTML = "Bon retour ! Vous avez terminé l'atelier 1.<br>Prochain atelier : internet et les dossiers.";
+    } else if (enCours) {
+      texte.innerHTML = "Bon retour ! Vous aviez commencé l'atelier 1.<br>On reprend où vous en étiez ?";
+    } else {
+      texte.innerHTML = "Bienvenue au cycle d'initiation.<br>En 4 ateliers, vous allez apprendre à utiliser un ordinateur, pas à pas.";
+    }
+
+    $$(".cycle-etape").forEach(function (li) {
+      var n = li.getAttribute("data-niveau");
+      var badge = li.querySelector(".badge");
+      li.classList.remove("aujourdhui", "termine");
+      badge.classList.remove("bientot");
+      badge.hidden = true;
+      if (n === "1") {
+        if (av.termine) { li.classList.add("termine"); badge.textContent = "✓ Terminé"; }
+        else { li.classList.add("aujourdhui"); badge.textContent = enCours ? "En cours" : "Aujourd'hui"; }
+        badge.hidden = false;
+      } else if (n === "2" && av.termine) {
+        badge.textContent = "Bientôt";
+        badge.classList.add("bientot");
+        badge.hidden = false;
+      }
+    });
+
+    var reprise = $("#btn-reprendre");
+    var commencer = $("#btn-commencer");
+    reprise.hidden = !enCours;
+    if (enCours) reprise.textContent = "Reprendre où j'en étais : " + libelleEtape(etat.reprise);
+    commencer.textContent = av.termine ? "Refaire l'atelier 1" : enCours ? "Recommencer depuis le début" : "Commencer";
+    commencer.classList.toggle("bouton-grand", !enCours && !av.termine);
+    commencer.classList.toggle("bouton-secondaire", enCours || av.termine);
+  }
+
+  function reprendre() { if (etat.reprise) aller(etat.reprise); }
+
+  // « Commencer », « Recommencer depuis le début » ou « Refaire l'atelier 1 » : on repart à zéro
+  // (la navigation vers la souris est faite par data-aller).
+  $("#btn-commencer").addEventListener("click", function () {
+    etat.essais = 0;
+    etat.premierOk = {};
+    etat.phaseLimbo = "souris";
+    viderLimbo();
+    reinitialiserFormulaire();
+  });
 
   /* ---------- Écran souris : la zone s'allume ---------- */
   var minuteurs = {};
@@ -248,7 +372,9 @@
   /* ---------- Limbo : chargé une fois, gardé en pause pendant l'écran clavier ---------- */
   function viderLimbo() { $("#cadre-limbo").innerHTML = ""; }
 
-  function ouvrirLimbo() {
+  /* Appelée par afficher() sur les routes d'exercices : crée l'iframe une seule fois
+     (elle reste chargée, donc en pause, pendant l'écran clavier). */
+  function preparerLimbo() {
     var cadre = $("#cadre-limbo");
     if (!cadre.querySelector("iframe")) {
       var iframe = document.createElement("iframe");
@@ -261,22 +387,15 @@
     $("#titre-limbo").textContent = clavier ? "Exercices du clavier" : "Exercices de la souris";
     $("#btn-clavier").hidden = clavier;
     $("#btn-terminer-limbo").hidden = !clavier;
-    afficher("limbo");
     var iframe2 = cadre.querySelector("iframe");
     if (iframe2) iframe2.focus();
   }
 
-  $("#btn-lancer-exercices").addEventListener("click", ouvrirLimbo);
+  $("#btn-lancer-exercices").addEventListener("click", function () { aller("limbo-souris"); });
   $("#btn-reprendre").addEventListener("click", reprendre);
-  $("#btn-clavier").addEventListener("click", function () { afficher("clavier"); });
-  $("#btn-reprendre-limbo").addEventListener("click", function () {
-    etat.phaseLimbo = "clavier";
-    ouvrirLimbo();
-  });
-  $("#btn-terminer-limbo").addEventListener("click", function () {
-    afficher("formulaire");
-    $("#champ-prenom").focus();
-  });
+  $("#btn-clavier").addEventListener("click", function () { aller("clavier"); });
+  $("#btn-reprendre-limbo").addEventListener("click", function () { aller("limbo-clavier"); });
+  $("#btn-terminer-limbo").addEventListener("click", function () { aller("formulaire"); });
 
   /* ---------- Formulaire « Mon point de départ » ---------- */
   function construireCapacites() {
@@ -360,7 +479,6 @@
     if (liste.length) {
       msg.className = "message erreur";
       msg.innerHTML = "Il manque encore quelque chose :<ul><li>" + liste.join("</li><li>") + "</li></ul>";
-      if (etat.essais >= 2) $("#btn-terminer-quand-meme").hidden = false;
       return;
     }
     terminer(donnees);
@@ -397,7 +515,8 @@
     d.niveaux["1"].termineLe = resultat.date;
     enregistrerDossier(d);
     viderLimbo();
-    afficher("fin");
+    // Remplace la route du formulaire : « Retour » ne le fait pas renvoyer une 2e fois.
+    aller("fin", true);
   }
 
   /* ---------- Résultats (CoNum) ---------- */
@@ -472,5 +591,9 @@
   /* ---------- Démarrage ---------- */
   reveillerServeur();
   construireCapacites();
-  afficher(lire(CLE_PRENOMS, []).length ? "choix" : "preparation");
+  // Personne déjà au poste dans cet onglet (rechargement de la page) : on la garde.
+  var personne = null;
+  try { personne = sessionStorage.getItem(CLE_SESSION); } catch (e) { /* ignoré */ }
+  if (personne && lire(CLE_PRENOMS, []).indexOf(personne) >= 0) installerPersonne(personne);
+  rendre();
 })();
