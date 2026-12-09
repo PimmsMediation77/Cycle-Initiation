@@ -242,14 +242,26 @@ Outil Stats.
 
 ## Points à décider
 
-1. Hébergement : dans Outil Stats (comptes CoNum, base et règles de
-   confidentialité déjà en place) ou application à part. À trancher avant
-   l'étape 2 (comptes et suivi), pas avant la maquette.
-2. Les diapos de `mail.pptx` sont surtout des images : y a-t-il une version
+1. Les diapos de `mail.pptx` sont surtout des images : y a-t-il une version
    avec le texte, ou faut-il les décrire ?
-3. Formulaire final du niveau 1 : proposition à valider (voir niveau 1).
 
 Décidé le 9 décembre 2026 :
+- gestion reliée à **Outil Stats** : connexion CoNum avec les comptes Outil
+  Stats, données dans sa base Supabase (nouvelles tables), rubrique « Cycle
+  d'initiation » côté CoNum. L'app du cycle reste une app à part pour les
+  usagers. À prévoir : ajouter l'adresse GitHub Pages de l'app aux origines
+  autorisées (CORS) de l'API Outil Stats ;
+- **copie locale du suivi** : l'usager revient sur la même machine, donc
+  chaque usager a un dossier local (étapes faites, étape la plus avancée,
+  résultats), qui permet de reprendre où il s'était arrêté. Il est marqué
+  « à synchroniser » et sera envoyé à Outil Stats quand la liaison existera ;
+- **réveil du serveur** : à l'ouverture, l'app appelle
+  `https://pimms-stats-api.onrender.com/api/health` pour que le serveur
+  Render soit réveillé avant d'en avoir besoin ;
+- dépôt GitHub `PimmsMediation77/Cycle-Initiation`, public, publié sur
+  GitHub Pages (seul le dossier `app/` est publié, les PPT restent hors du
+  dépôt) ;
+- formulaire final du niveau 1 validé ;
 - ordre du cycle : 1 Clavier / Souris, 2 Navigateur web / Explorateur
   Windows, 3 Mails, 4 Sécurité ;
 - on commence par le niveau 1, d'abord sous forme de maquette sans serveur

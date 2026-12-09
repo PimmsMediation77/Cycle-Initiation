@@ -1,0 +1,22 @@
+{
+  "name": "cycle-initiation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cycle d'initiation au numérique PIMMS : parcours usager en 4 niveaux et suivi CoNum.",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PimmsMediation77/Cycle-Initiation.git"
+  },
+  "scripts": {
+    "test": "node scripts/check-app.mjs",
+    "do commit": "node scripts/commit.mjs",
+    "do commit:dry": "node scripts/commit.mjs --dry-run",
+    "do rel": "node scripts/release.mjs",
+    "do rel:dry": "node scripts/release.mjs --dry-run",
+    "release": "commit-and-tag-version"
+  },
+  "devDependencies": {
+    "commit-and-tag-version": "^13.6.0"
+  }
+}

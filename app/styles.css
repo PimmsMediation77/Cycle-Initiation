@@ -91,7 +91,8 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: 3px solid var(
 .grille-prenoms .bouton { font-size: 1.4rem; padding: 22px 12px; background: #fff; color: var(--texte); border-color: var(--bord); }
 .grille-prenoms .bouton:hover { border-color: var(--principal); background: #eaf1fb; }
 .grille-prenoms .bouton.fait { border-color: var(--ok); }
-.grille-prenoms .bouton.fait::after { content: " ✓"; color: var(--ok); }
+.avancement { display: block; font-size: .8rem; font-weight: 400; color: var(--texte-doux); margin-top: 4px; }
+.grille-prenoms .bouton.fait .avancement { color: var(--ok); font-weight: 600; }
 
 /* ---------- Bienvenue ---------- */
 .cycle { list-style: none; padding: 0; margin: 0 0 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }

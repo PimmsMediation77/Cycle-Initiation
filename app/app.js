@@ -4,8 +4,24 @@
   "use strict";
 
   var URL_LIMBO = "https://mon-annuaire-du-web.fr/limbo/";
+  /* Serveur Outil Stats (Render) : il s'endort quand personne ne s'en sert.
+     On l'appelle dès l'ouverture de l'app pour qu'il soit prêt à la fin de la séance. */
+  var URL_REVEIL_SERVEUR = "https://pimms-stats-api.onrender.com/api/health";
   var CLE_PRENOMS = "cycle-initiation.prenoms";
   var CLE_RESULTATS = "cycle-initiation.resultats";
+  /* Copie locale du suivi de chaque usager : il revient sur la même machine.
+     Elle sera envoyée à Outil Stats quand la liaison existera (champ aSynchroniser). */
+  var CLE_DOSSIERS = "cycle-initiation.dossiers";
+
+  /* Étapes du niveau 1, dans l'ordre. */
+  var ETAPES_N1 = [
+    { id: "bienvenue", libelle: "Bienvenue" },
+    { id: "souris", libelle: "La souris" },
+    { id: "limbo-souris", libelle: "Exercices de la souris" },
+    { id: "clavier", libelle: "Le clavier" },
+    { id: "limbo-clavier", libelle: "Exercices du clavier" },
+    { id: "formulaire", libelle: "Mon point de départ" }
+  ];
 
   var CAPACITES = [
     "Utiliser la souris : cliquer, double-cliquer",
@@ -56,9 +72,58 @@
       .replace(/\s+/g, " ");
   }
 
+  /* ---------- Réveil du serveur Outil Stats ---------- */
+  function reveillerServeur() {
+    try {
+      // Mode no-cors : on ne lit pas la réponse, l'appel suffit à réveiller le serveur.
+      fetch(URL_REVEIL_SERVEUR, { mode: "no-cors", cache: "no-store" }).catch(function () {});
+    } catch (e) { /* navigateur sans fetch : rien à faire */ }
+  }
+
+  /* ---------- Copie locale du suivi (un dossier par usager) ---------- */
+  function lireDossiers() { return lire(CLE_DOSSIERS, {}); }
+
+  function dossierDe(prenom) {
+    var d = lireDossiers()[prenom];
+    return d || { prenom: prenom, creeLe: new Date().toISOString(), niveaux: { "1": { etapes: {} } } };
+  }
+
+  function enregistrerDossier(dossier) {
+    var tous = lireDossiers();
+    dossier.modifieLe = new Date().toISOString();
+    dossier.aSynchroniser = true;
+    tous[dossier.prenom] = dossier;
+    ecrire(CLE_DOSSIERS, tous);
+  }
+
+  function noterEtape(idEtape) {
+    if (!etat.prenom) return;
+    var d = dossierDe(etat.prenom);
+    var n1 = d.niveaux["1"];
+    if (!n1.etapes[idEtape]) n1.etapes[idEtape] = new Date().toISOString();
+    // Étape la plus avancée atteinte (sert à la reprise).
+    ETAPES_N1.forEach(function (e) { if (n1.etapes[e.id]) n1.derniereEtape = e.id; });
+    enregistrerDossier(d);
+  }
+
+  function avancementN1(prenom) {
+    var d = lireDossiers()[prenom];
+    if (!d) return { faites: 0, termine: false, derniere: null };
+    var n1 = d.niveaux["1"];
+    return {
+      faites: ETAPES_N1.filter(function (e) { return n1.etapes[e.id]; }).length,
+      termine: !!n1.termineLe,
+      derniere: n1.derniereEtape || null
+    };
+  }
+
   /* ---------- Navigation ---------- */
+  var ETAPE_PAR_ECRAN = { bienvenue: "bienvenue", souris: "souris", clavier: "clavier", formulaire: "formulaire" };
+
   function afficher(nom) {
     etat.ecran = nom;
+    if (ETAPE_PAR_ECRAN[nom]) noterEtape(ETAPE_PAR_ECRAN[nom]);
+    if (nom === "limbo") noterEtape(etat.phaseLimbo === "clavier" ? "limbo-clavier" : "limbo-souris");
     $$(".ecran").forEach(function (el) {
       el.classList.toggle("actif", el.getAttribute("data-ecran") === nom);
     });
@@ -88,22 +153,34 @@
   function construireChoix() {
     var grille = $("#grille-prenoms");
     var prenoms = lire(CLE_PRENOMS, []);
-    var faits = lire(CLE_RESULTATS, []).map(function (r) { return r.prenom; });
     grille.innerHTML = "";
     if (!prenoms.length) {
       grille.innerHTML = "<p>Aucun prénom. Préparez d'abord la liste du groupe.</p>";
       return;
     }
     prenoms.forEach(function (p) {
+      var av = avancementN1(p);
       var b = document.createElement("button");
-      b.className = "bouton" + (faits.indexOf(p) >= 0 ? " fait" : "");
-      b.textContent = p;
+      b.className = "bouton" + (av.termine ? " fait" : "");
+      b.appendChild(document.createTextNode(p));
+      var info = document.createElement("small");
+      info.className = "avancement";
+      info.textContent = av.termine ? "✓ Niveau 1 terminé"
+        : av.faites ? "Niveau 1 : " + av.faites + " étape" + (av.faites > 1 ? "s" : "") + " sur " + ETAPES_N1.length
+        : "Pas encore commencé";
+      b.appendChild(info);
       b.addEventListener("click", function () { demarrer(p); });
       grille.appendChild(b);
     });
   }
 
+  function libelleEtape(id) {
+    for (var i = 0; i < ETAPES_N1.length; i++) if (ETAPES_N1[i].id === id) return ETAPES_N1[i].libelle;
+    return id;
+  }
+
   function demarrer(prenom) {
+    var av = avancementN1(prenom);
     etat.prenom = prenom;
     etat.phaseLimbo = "souris";
     etat.essais = 0;
@@ -111,7 +188,23 @@
     $$(".prenom-courant").forEach(function (el) { el.textContent = prenom; });
     viderLimbo();
     reinitialiserFormulaire();
+    // Proposer de reprendre là où la personne s'était arrêtée (niveau non terminé).
+    var reprise = $("#btn-reprendre");
+    etat.reprise = !av.termine && av.derniere && av.derniere !== "bienvenue" ? av.derniere : null;
+    reprise.hidden = !etat.reprise;
+    if (etat.reprise) reprise.textContent = "Reprendre où j'en étais : " + libelleEtape(etat.reprise);
     afficher("bienvenue");
+  }
+
+  function reprendre() {
+    var id = etat.reprise;
+    if (id === "limbo-souris" || id === "limbo-clavier") {
+      etat.phaseLimbo = id === "limbo-clavier" ? "clavier" : "souris";
+      ouvrirLimbo();
+    } else {
+      if (id === "clavier") etat.phaseLimbo = "clavier";
+      afficher(id);
+    }
   }
 
   /* ---------- Écran souris : la zone s'allume ---------- */
@@ -174,6 +267,7 @@
   }
 
   $("#btn-lancer-exercices").addEventListener("click", ouvrirLimbo);
+  $("#btn-reprendre").addEventListener("click", reprendre);
   $("#btn-clavier").addEventListener("click", function () { afficher("clavier"); });
   $("#btn-reprendre-limbo").addEventListener("click", function () {
     etat.phaseLimbo = "clavier";
@@ -285,8 +379,7 @@
   function terminer(donnees) {
     var gestes = {};
     GESTES.forEach(function (g) { gestes[g.id] = statutGeste(g.id); });
-    var resultats = lire(CLE_RESULTATS, []);
-    resultats.push({
+    var resultat = {
       prenom: etat.prenom,
       date: new Date().toISOString(),
       prenomTape: donnees.prenomTape,
@@ -294,8 +387,15 @@
       capacites: donnees.capacites,
       equipement: donnees.equipement,
       priorite: donnees.priorite
-    });
+    };
+    var resultats = lire(CLE_RESULTATS, []);
+    resultats.push(resultat);
     ecrire(CLE_RESULTATS, resultats);
+    // Copie dans le dossier local de l'usager.
+    var d = dossierDe(etat.prenom);
+    d.niveaux["1"].resultat = resultat;
+    d.niveaux["1"].termineLe = resultat.date;
+    enregistrerDossier(d);
     viderLimbo();
     afficher("fin");
   }
@@ -370,6 +470,7 @@
   });
 
   /* ---------- Démarrage ---------- */
+  reveillerServeur();
   construireCapacites();
   afficher(lire(CLE_PRENOMS, []).length ? "choix" : "preparation");
 })();

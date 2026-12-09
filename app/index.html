@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-app-version="0.1.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,6 +32,7 @@
       <button class="bouton bouton-secondaire" data-aller="preparation">Modifier la liste</button>
       <button class="bouton bouton-secondaire" data-aller="resultats">Voir les résultats</button>
     </div>
+    <p class="note version">Version <span id="app-version">0.1.0</span></p>
   </div>
 </section>
 
@@ -63,7 +64,10 @@
         <strong>La sécurité</strong>
       </li>
     </ol>
-    <button class="bouton bouton-grand" data-aller="souris">Commencer</button>
+    <div class="actions centre">
+      <button class="bouton bouton-grand" data-aller="souris">Commencer</button>
+      <button class="bouton bouton-secondaire" id="btn-reprendre" hidden>Reprendre où j'en étais</button>
+    </div>
   </div>
 </section>
 
