@@ -2,6 +2,8 @@
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.1.1](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.0...v0.1.1) (2026-12-09)
+
 ## 0.1.0 (2026-12-09)
 
 ### Ajouté
