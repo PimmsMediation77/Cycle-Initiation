@@ -122,7 +122,6 @@
      La personne au poste est gardée pour l'onglet (sessionStorage) : un rechargement
      reste sur le même écran ; fermer l'onglet oblige à rechoisir la personne. */
   var ROUTES = {
-    conum: "#/conum",
     choix: "#/conum/qui-est-au-poste",
     preparation: "#/conum/liste-du-groupe",
     resultats: "#/conum/resultats",
@@ -134,7 +133,7 @@
     formulaire: "#/niveau-1/point-de-depart",
     fin: "#/niveau-1/bravo"
   };
-  var ECRANS_CONUM = ["conum", "choix", "preparation", "resultats"];
+  var ECRANS_CONUM = ["choix", "preparation", "resultats"];
   var CLE_SESSION = "cycle-initiation.session";
 
   function ecranDeLaRoute(hash) {
@@ -182,13 +181,14 @@
     $("#ecran-limbo").setAttribute("aria-hidden", limbo ? "false" : "true");
     if (limbo) preparerLimbo();
 
-    // Espace CoNum : barre de menu ; écrans usager : seulement le petit bouton d'accès.
-    $("#nav-conum").hidden = !conum;
-    $("#acces-conum").hidden = conum || limbo;
-    $$(".nav-lien").forEach(function (b) { b.classList.toggle("actif", b.getAttribute("data-aller") === nom); });
-    $("#btn-retour-atelier").hidden = !etat.prenom;
+    // Accès CoNum : un seul bouton (menu) ; sur Limbo, il se place dans la barre du haut.
+    fermerMenuConum();
+    document.body.classList.toggle("sur-limbo", limbo);
+    $$(".conum-item[data-aller]").forEach(function (b) {
+      b.classList.toggle("actif", b.getAttribute("data-aller") === nom);
+    });
+    $("#btn-retour-atelier").hidden = !(conum && etat.prenom);
 
-    if (nom === "conum") construireAccueilConum();
     if (nom === "choix") construireChoix();
     if (nom === "resultats") construireResultats();
     if (nom === "preparation") $("#liste-prenoms").value = lire(CLE_PRENOMS, []).join("\n");
@@ -202,21 +202,39 @@
     if (cible) aller(cible.getAttribute("data-aller"));
   });
 
-  /* ---------- Accueil CoNum ---------- */
+  /* ---------- Menu CoNum (un seul bouton) ---------- */
   function retourAtelier() { aller(etat.ecranUsager || "bienvenue"); }
   $("#btn-retour-atelier").addEventListener("click", retourAtelier);
-  $("#btn-retour-atelier-2").addEventListener("click", retourAtelier);
 
-  function construireAccueilConum() {
+  function ouvrirMenuConum() {
+    construireMenuConum();
+    $("#conum-menu").hidden = false;
+    $("#conum-bouton").setAttribute("aria-expanded", "true");
+  }
+  function fermerMenuConum() {
+    $("#conum-menu").hidden = true;
+    $("#conum-bouton").setAttribute("aria-expanded", "false");
+  }
+  $("#conum-bouton").addEventListener("click", function (e) {
+    e.stopPropagation();
+    if ($("#conum-menu").hidden) ouvrirMenuConum(); else fermerMenuConum();
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#conum")) fermerMenuConum();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") fermerMenuConum();
+  });
+
+  function construireMenuConum() {
     var texte = $("#texte-seance");
     var surFormulaire = etat.prenom && etat.ecranUsager === "formulaire";
     if (etat.prenom) {
       texte.innerHTML = "Au poste : <strong>" + echapper(etat.prenom) + "</strong> · écran « " +
         echapper(libelleEtape(etat.ecranUsager === "fin" ? "fin" : etat.ecranUsager || "bienvenue")) + " ».";
     } else {
-      texte.textContent = "Personne n'est au poste pour l'instant. Choisissez la personne dans « Qui est au poste ? ».";
+      texte.textContent = "Personne n'est au poste pour l'instant.";
     }
-    $("#btn-retour-atelier-2").hidden = !etat.prenom;
     // Formulaire bloqué : le CoNum peut le terminer avec ce qui est rempli.
     $("#btn-terminer-quand-meme").hidden = !(surFormulaire && etat.essais >= 1);
   }

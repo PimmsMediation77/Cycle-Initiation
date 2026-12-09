@@ -58,7 +58,6 @@ h2 { font-size: 1.2rem; font-weight: 600; margin: 0 0 .3em; }
 /* Logo : version sans signature, au-dessus de la taille minimale (85 px),
    avec une marge de protection libre de tout autre élément. */
 .logo { display: block; width: 210px; height: auto; margin: 0 auto 24px; padding: 8px; }
-.logo-conum { margin: 0 0 16px; width: 180px; }
 
 /* ---------- Écrans ---------- */
 .ecran { display: none; min-height: 100vh; padding: 32px 16px 48px; }
@@ -90,53 +89,45 @@ h2 { font-size: 1.2rem; font-weight: 600; margin: 0 0 .3em; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .actions.centre { justify-content: center; }
 
-/* ---------- Espace CoNum : menu (noir, comme le menu d'Outil Stats), accueil ---------- */
-.nav-conum {
-  position: sticky; top: 0; z-index: 5;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  padding: 8px 16px; background: var(--pimms-noir); color: var(--pimms-blanc); font-size: .9rem;
-}
-.nav-conum[hidden] { display: none; }
-.nav-titre { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; margin-right: 12px; }
-.nav-symbole { width: 26px; height: auto; }
-.nav-lien, .nav-retour {
-  font: inherit; cursor: pointer; border-radius: 8px; padding: 6px 12px;
-  background: transparent; color: var(--pimms-blanc); border: 2px solid transparent;
-}
-.nav-lien:hover { background: rgba(255,255,255,.12); }
-.nav-lien.actif { border-color: var(--pimms-vert-vif); }
-.nav-retour { margin-left: auto; background: var(--pimms-vert); color: var(--pimms-noir); font-weight: 600; }
-.nav-retour:hover { background: var(--pimms-vert-vif); }
-.nav-lien:focus-visible, .nav-retour:focus-visible { outline: 3px solid var(--pimms-bleu); }
-
-.carte-seance {
-  background: var(--carte); border: 2px solid var(--bord); border-left: 10px solid var(--pimms-vert);
-  border-radius: 14px; padding: 14px 20px; margin-bottom: 24px; box-shadow: var(--ombre);
-}
-.carte-seance p { margin: 0; }
-.carte-seance .actions { margin-top: 12px; }
-.menu-conum { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-.tuile {
-  font: inherit; text-align: left; cursor: pointer;
-  background: var(--carte); border: 2px solid var(--bord); border-radius: 14px; padding: 18px 20px;
-  color: var(--texte-doux); font-size: .9rem;
-}
-.tuile strong { display: block; color: var(--texte); font-size: 1.15rem; font-weight: 600; margin-bottom: 4px; }
-.tuile:hover { border-color: var(--pimms-vert); background: #f3fdf7; }
-.tuile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-
-/* Accès discret depuis les écrans usager : petit, peu contrasté, dans un coin. */
-.acces-conum {
-  position: fixed; top: 10px; right: 12px; z-index: 4;
+/* ---------- Accès CoNum : un seul bouton discret + menu déroulant ---------- */
+.conum { position: fixed; top: 10px; right: 12px; z-index: 20; }
+.conum-bouton {
   font: inherit; font-size: .72rem; cursor: pointer;
   background: transparent; color: #8a8784; border: 1px solid #cfccc9; border-radius: 8px; padding: 4px 10px;
 }
-.acces-conum[hidden] { display: none; }
-.acces-conum:hover { color: var(--texte); border-color: var(--texte); background: var(--carte); }
-.acces-conum-barre {
-  font: inherit; font-size: .72rem; cursor: pointer; margin-left: 8px;
-  background: transparent; color: #cfccc9; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 4px 10px;
+.conum-bouton:hover, .conum-bouton[aria-expanded="true"] { color: var(--texte); border-color: var(--texte); background: var(--carte); }
+.conum-bouton:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Sur Limbo, le bouton est posé sur la barre noire. */
+body.sur-limbo .conum { top: 12px; }
+body.sur-limbo .conum-bouton { color: #cfccc9; border-color: rgba(255,255,255,.35); }
+body.sur-limbo .conum-bouton:hover, body.sur-limbo .conum-bouton[aria-expanded="true"] { color: var(--pimms-noir); background: var(--pimms-blanc); }
+body.sur-limbo .barre-limbo { padding-right: 110px; }
+
+.conum-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; width: 290px;
+  background: var(--carte); border: 2px solid var(--pimms-noir); border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(19,16,13,.18); padding: 8px; font-size: .92rem;
 }
+.conum-menu[hidden] { display: none; }
+.conum-poste {
+  margin: 0 0 6px; padding: 10px 12px; border-radius: 10px;
+  background: var(--pimms-menthe); color: var(--texte); font-size: .88rem;
+}
+.conum-item {
+  display: block; width: 100%; text-align: left; font: inherit; cursor: pointer;
+  background: transparent; color: var(--texte); border: 0; border-radius: 10px; padding: 10px 12px;
+}
+.conum-item:hover { background: var(--pimms-gris); }
+.conum-item.actif { font-weight: 600; box-shadow: inset 4px 0 0 var(--pimms-vert); }
+.conum-item:focus-visible { outline: 3px solid var(--focus); }
+.conum-item[hidden] { display: none; }
+.conum-alerte { color: var(--pimms-noir); background: #fff0f6; margin-top: 4px; }
+.conum-alerte:hover { background: #ffe0ee; }
+.conum-version { margin: 6px 12px 2px; font-size: .75rem; color: var(--texte-doux); }
+
+/* Écrans CoNum : bouton pour revenir à l'atelier en cours. */
+.retour-atelier { position: fixed; top: 10px; left: 12px; z-index: 6; }
+.retour-atelier[hidden] { display: none; }
 
 /* ---------- Liste du groupe et choix de la personne ---------- */
 textarea, input[type="text"], select {

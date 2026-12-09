@@ -13,39 +13,21 @@
 </head>
 <body>
 
-<!-- ============ Espace CoNum : barre de menu (écrans CoNum uniquement) ============ -->
-<nav class="nav-conum" id="nav-conum" hidden aria-label="Espace CoNum">
-  <span class="nav-titre"><img src="assets/symbole-pimms.png" alt="" class="nav-symbole"> Espace CoNum</span>
-  <button class="nav-lien" data-aller="conum">Accueil</button>
-  <button class="nav-lien" data-aller="choix">Qui est au poste ?</button>
-  <button class="nav-lien" data-aller="preparation">Liste du groupe</button>
-  <button class="nav-lien" data-aller="resultats">Résultats</button>
-  <button class="nav-retour" id="btn-retour-atelier" hidden>Retour à l'atelier</button>
-</nav>
-
-<!-- ============ Côté usager : accès discret à l'espace CoNum ============ -->
-<button class="acces-conum" id="acces-conum" data-aller="conum" hidden>⚙ Espace CoNum</button>
-
-<!-- ============ Accueil CoNum ============ -->
-<section class="ecran ecran-conum" data-ecran="conum">
-  <div class="conteneur">
-    <img src="assets/logo-pimms77.png" alt="Pimms Médiation 77 Melun" class="logo logo-conum">
-    <h1>Espace CoNum</h1>
-    <div class="carte-seance" id="carte-seance">
-      <p id="texte-seance">Personne n'est au poste pour l'instant.</p>
-      <div class="actions">
-        <button class="bouton" id="btn-retour-atelier-2" hidden>Retour à l'atelier</button>
-        <button class="bouton bouton-secondaire" id="btn-terminer-quand-meme" hidden>Terminer son formulaire quand même</button>
-      </div>
-    </div>
-    <div class="menu-conum">
-      <button class="tuile" data-aller="choix"><strong>Qui est au poste ?</strong>Choisir la personne qui utilise ce poste</button>
-      <button class="tuile" data-aller="preparation"><strong>Liste du groupe</strong>Écrire ou modifier les prénoms</button>
-      <button class="tuile" data-aller="resultats"><strong>Résultats</strong>Voir et télécharger les résultats de ce poste</button>
-    </div>
-    <p class="note version">Version <span id="app-version">0.1.0</span></p>
+<!-- ============ Accès CoNum : un seul bouton, qui ouvre un menu ============ -->
+<div class="conum" id="conum">
+  <button class="conum-bouton" id="conum-bouton" aria-haspopup="true" aria-expanded="false" aria-controls="conum-menu">⚙ CoNum</button>
+  <div class="conum-menu" id="conum-menu" hidden>
+    <p class="conum-poste" id="texte-seance">Personne n'est au poste.</p>
+    <button class="conum-item" data-aller="choix">👤 Qui est au poste ?</button>
+    <button class="conum-item" data-aller="preparation">📝 Liste du groupe</button>
+    <button class="conum-item" data-aller="resultats">📊 Résultats</button>
+    <button class="conum-item conum-alerte" id="btn-terminer-quand-meme" hidden>✔ Terminer son formulaire quand même</button>
+    <p class="conum-version">Version <span id="app-version">0.1.0</span></p>
   </div>
-</section>
+</div>
+
+<!-- Écrans CoNum : retour à l'atelier en cours -->
+<button class="bouton bouton-secondaire bouton-petit retour-atelier" id="btn-retour-atelier" hidden>← Retour à l'atelier</button>
 
 <!-- ============ Liste du groupe (CoNum) ============ -->
 <section class="ecran ecran-conum" data-ecran="preparation">
@@ -164,7 +146,6 @@
     <span class="barre-actions">
       <button class="bouton bouton-petit" id="btn-clavier">⌨️ Présenter le clavier</button>
       <button class="bouton bouton-petit" id="btn-terminer-limbo" hidden>Terminer les exercices</button>
-      <button class="acces-conum-barre" data-aller="conum">⚙ Espace CoNum</button>
     </span>
   </div>
   <div id="cadre-limbo" class="cadre-limbo"></div>
