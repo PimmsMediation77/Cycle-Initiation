@@ -217,26 +217,90 @@ Vocabulaire : niveau numérique, catégories Réseau et Usages.
 
 ### Niveau 3 : Mails
 
-Sources : `FS - Créer une adresse GMAIL.pptx`, `FS - Gérer sa boîte GMAIL.pptx`,
-`mail.pptx` (diapos surtout en images : à compléter).
+Sources : `FS - Créer une adresse GMAIL.pptx` (séance 1),
+`FS - Gérer sa boîte GMAIL.pptx` (séance 2), `mail.pptx` (2 h, diapos en
+images : se connecter, la boîte de réception, lire / rédiger / répondre /
+transférer, envoyer et pièces jointes, rechercher, classer dans des dossiers,
+mails frauduleux).
 
 Notions :
-- à quoi sert un mail ; créer une adresse Gmail (caractères autorisés, mot de
-  passe de 8 caractères au moins, vérification par téléphone, adresse de
-  récupération) ;
-- la boîte : recherche, nouveau message, volet de navigation (reçus,
-  envoyés, brouillons, indésirables, corbeille), volet de lecture ;
-- rédiger : destinataire, CC, CCI, objet, corps du message, pièce jointe,
-  lien ; répondre, transférer ; classer et rechercher un message.
+- à quoi sert un mail : communication rapide, envoi de documents et de
+  fichiers, organisation et archivage, communication « asynchrone » (on lit
+  quand on veut) ;
+- l'adresse mail : identifiant @ fournisseur ; lettres, chiffres et points
+  seulement ; créer une adresse Gmail (prénom, date de naissance, choix de
+  l'adresse, mot de passe de 8 caractères au moins, numéro de téléphone et
+  code reçu par SMS, adresse de récupération) ;
+- se connecter (mail.google.com, adresse, mot de passe) et se déconnecter
+  (initiale en haut à droite, important sur un ordinateur partagé) ;
+- la boîte de réception : nouveau message, barre de recherche, volet de
+  navigation (reçus, suivis, envoyés, brouillons, indésirables, corbeille),
+  liste des messages (les plus récents en haut, non lus en gras), volet de
+  lecture (expéditeur, objet, date et heure, pièce jointe) ;
+- rédiger : À, CC, CCI, objet, corps du message, Envoyer ; le trombone pour
+  joindre un fichier ; répondre (à l'expéditeur seulement) et transférer (à
+  une autre personne, objet « Fwd : ») ;
+- rechercher par mot-clé, expéditeur ou objet ; classer dans des dossiers
+  (libellés), déplacer un mail, supprimer.
 
-Exercices :
-- choisir une adresse mail valide parmi plusieurs propositions ;
-- boîte mail simulée : écrire un message à une adresse donnée avec un objet,
-  joindre un fichier, répondre, transférer, retrouver un message reçu, le
-  ranger dans un dossier ;
-- remettre dans l'ordre les étapes de création d'une adresse.
+Format : **une seule séance d'1 h**, comme le niveau 2. Tout se fait dans
+une **fausse messagerie** simulée dans l'app, aux couleurs Pimms (inspirée
+de Gmail sans en copier le logo) : rien n'est vraiment envoyé, aucune vraie
+adresse n'est créée. Créer une vraie adresse se fait à part, avec le CoNum,
+pour les personnes qui n'en ont pas (téléphone nécessaire).
 
-Vocabulaire : niveau numérique, catégorie Messagerie.
+Écrans du niveau 3 (10 décembre 2026, temps indicatifs ; à construire dans
+`app/niveau3.js`, sur le modèle de `app/niveau2.js`) :
+
+Partie A, l'adresse mail (environ 15 min)
+1. **Bienvenue niveau 3** (2 min) : écran commun, niveaux 1 et 2 cochés.
+2. **À quoi sert un mail** (4 min) : comparaison avec le courrier papier
+   (adresse = adresse postale, objet = ce qu'on écrit sur l'enveloppe, pièce
+   jointe = document glissé dans l'enveloppe, boîte de réception = boîte aux
+   lettres), puis jeu d'association comme « Internet, une bibliothèque ».
+3. **L'adresse mail** (4 min) : les parties d'une adresse
+   (`prenom.nom` @ `gmail.com`), puis quiz « valide ou pas ? » sur des
+   propositions (espace, accent, deux @, pas de @, point final…).
+4. **Créer une adresse** (5 min) : remettre dans l'ordre les étapes de
+   création d'un compte (aller sur Gmail, prénom et nom, date de naissance,
+   choisir l'adresse, mot de passe, téléphone et code, adresse de
+   récupération), puis rappel du bon mot de passe (8 caractères au moins).
+
+Partie B, la messagerie simulée (environ 40 min)
+5. **Se connecter et découvrir la boîte** (6 min) : saisir l'adresse et le
+   mot de passe donnés à l'écran, puis consignes à cliquer (nouveau message,
+   recherche, boîte de réception et son chiffre, envoyés, brouillons,
+   indésirables, corbeille, un message de la liste, l'expéditeur, l'objet,
+   l'heure).
+6. **Lire et écrire un message** (8 min) : ouvrir le mail de La Poste, puis
+   écrire un mail guidé (À : l'adresse de l'atelier, un objet, le texte),
+   Envoyer, le retrouver dans « Messages envoyés ». CC et CCI expliqués en
+   une phrase.
+7. **La pièce jointe** (6 min) : ouvrir le mail qui contient une facture et
+   la télécharger ; puis joindre `CV.pdf` à un nouveau message (trombone,
+   fenêtre « Ouvrir » comme l'explorateur du niveau 2) et l'envoyer.
+8. **Répondre et transférer** (6 min) : répondre au mail de Marie, puis
+   transférer le mail de La Poste à une adresse donnée ; ce qui change
+   (destinataire, « Re : » et « Fwd : »).
+9. **Missions** (10 min), une par une, avec aide et « Passer » comme au
+   niveau 2 : retrouver la facture de la mutuelle avec la recherche, créer
+   un dossier « Santé », y ranger ce mail, supprimer une publicité, se
+   déconnecter. Bonus : marquer un mail comme suivi (étoile), vider la
+   corbeille.
+10. **Petit contrôle** (5 min) : 4 tâches sans guidage (écrire un mail avec
+    un objet donné, répondre à un message, retrouver un mail par la
+    recherche, le ranger dans un dossier), notées comme aux niveaux 1 et 2.
+
+11. **Fin** : bravo et annonce de l'atelier suivant (la sécurité).
+
+Laissé de côté : la mise en forme du texte, les émojis et les images dans
+le message, les onglets Promotions et Réseaux sociaux, les filtres avancés
+de recherche, la personnalisation du compte. **Les mails frauduleux** sont
+juste annoncés (« on en parle au prochain atelier ») : ils sont au cœur du
+niveau 4.
+
+Étapes envoyées à Outil Stats : `n3-<écran>`, `n3-<écran>-resultat`,
+`n3-missions-resultat`, `n3-bilan`, comme au niveau 2.
 
 ### Niveau 4 : Sécurité
 
@@ -295,8 +359,8 @@ Outil Stats.
 
 ## Points à décider
 
-1. Les diapos de `mail.pptx` sont surtout des images : y a-t-il une version
-   avec le texte, ou faut-il les décrire ?
+1. ~~Les diapos de `mail.pptx` sont surtout des images~~ : lues le 10 décembre
+   2026, leur contenu est repris dans le plan du niveau 3.
 
 Décidé le 9 décembre 2026 :
 - gestion reliée à **Outil Stats** : connexion CoNum avec les comptes Outil
