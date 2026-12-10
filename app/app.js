@@ -1,7 +1,9 @@
 /* Cycle Initiation : niveau 1, relié à Outil Stats.
-   Le CoNum saisit sur le poste le code de la séance du jour (ouverte dans Outil Stats) :
-   le poste reçoit les prénoms du groupe. Les résultats sont gardés dans le navigateur
-   (localStorage) puis envoyés à Outil Stats ; sans réseau, ils attendent et repartent plus tard. */
+   Le fichier lanceur posé sur le bureau ouvre l'app avec le code du mois (?code=…) ; à défaut,
+   le CoNum saisit un code affiché dans Outil Stats. Le poste reçoit les prénoms des groupes et,
+   pour chaque usager, les étapes déjà reçues par Outil Stats : les postes sont en session privée,
+   la reprise vient donc du serveur. Les résultats attendent dans le navigateur (localStorage)
+   puis partent à Outil Stats ; l'app prévient avant de fermer s'il en reste à envoyer. */
 (function () {
   "use strict";
 
@@ -11,10 +13,11 @@
   var URL_API = "https://pimms-stats-api.onrender.com/api";
   var URL_REVEIL_SERVEUR = URL_API + "/health";
   var CLE_RESULTATS = "cycle-initiation.resultats";
-  /* Copie locale du suivi de chaque usager (il revient sur la même machine) : reprise où il
-     s'était arrêté, même sans réseau. Clé : identifiant de l'usager dans Outil Stats. */
+  /* Copie locale du suivi de chaque usager, pour la journée : en session privée, elle disparaît
+     à la fermeture du navigateur. Les étapes reçues par Outil Stats la complètent (reprise).
+     Clé : identifiant de l'usager dans Outil Stats. */
   var CLE_DOSSIERS = "cycle-initiation.dossiers";
-  /* Séance ouverte sur ce poste : jeton, niveau, expiration, prénoms du groupe. */
+  /* Code ouvert sur ce poste : jeton, mode (mois ou séance), expiration, groupes et prénoms. */
   var CLE_SEANCE = "cycle-initiation.seance";
   /* Résultats en attente d'envoi à Outil Stats, chacun avec le jeton de sa séance. */
   var CLE_FILE = "cycle-initiation.a-envoyer";
@@ -106,28 +109,37 @@
     ecrire(CLE_DOSSIERS, tous);
   }
 
+  /* Étapes déjà reçues par Outil Stats pour cet usager (« n1-souris »…). */
+  function etapesServeur(usager) {
+    return usager && Array.isArray(usager.etapes) ? usager.etapes : [];
+  }
+
   function noterEtape(idEtape) {
     if (!etat.usager) return;
     var d = dossierDe(etat.usager);
     var n1 = d.niveaux["1"];
     if (!n1.etapes[idEtape]) {
       n1.etapes[idEtape] = new Date().toISOString();
-      // Première fois que l'usager atteint cette étape : Outil Stats en garde trace.
-      mettreEnFile("n1-" + idEtape, { statut: "atteinte" });
+      // Première fois que l'usager atteint cette étape : Outil Stats en garde trace
+      // (sauf s'il l'a déjà reçue un autre jour).
+      if (etapesServeur(etat.usager).indexOf("n1-" + idEtape) < 0) mettreEnFile("n1-" + idEtape, { statut: "atteinte" });
     }
-    // Étape la plus avancée atteinte (sert à la reprise).
-    ETAPES_N1.forEach(function (e) { if (n1.etapes[e.id]) n1.derniereEtape = e.id; });
     enregistrerDossier(d);
   }
 
+  /* Avancement au niveau 1 : copie locale de la journée et étapes reçues par Outil Stats. */
   function avancementN1(usager) {
     var d = lireDossiers()[cleDossier(usager)];
-    if (!d) return { faites: 0, termine: false, derniere: null };
-    var n1 = d.niveaux["1"];
+    var n1 = d ? d.niveaux["1"] : { etapes: {} };
+    var serveur = etapesServeur(usager);
+    var faites = ETAPES_N1.filter(function (e) {
+      return n1.etapes[e.id] || serveur.indexOf("n1-" + e.id) >= 0;
+    });
     return {
-      faites: ETAPES_N1.filter(function (e) { return n1.etapes[e.id]; }).length,
-      termine: !!n1.termineLe,
-      derniere: n1.derniereEtape || null
+      faites: faites.length,
+      termine: !!n1.termineLe || serveur.indexOf("n1-point-de-depart") >= 0,
+      // Étape la plus avancée atteinte (sert à la reprise).
+      derniere: faites.length ? faites[faites.length - 1].id : null
     };
   }
 
@@ -255,13 +267,23 @@
   }
 
   /* ---------- Code de séance et choix du prénom ---------- */
+  /* « groupe « Mardi matin », niveau 1, jusqu'à 23:59 » ou « code du mois : 2 groupes, jusqu'au 31/12 ». */
+  function descriptionSeance(s) {
+    if (s.mode === "mois") {
+      var n = s.groupes.length;
+      var fin = new Date(new Date(s.expire_at).getTime() - 1);
+      return "code du mois : " + (n === 1 ? "groupe « " + s.groupes[0].libelle + " »" : n + " groupes") +
+        ", jusqu'au " + fin.toLocaleDateString("fr-FR");
+    }
+    return "groupe « " + s.groupe + " », niveau " + s.niveau + ", jusqu'à " + heureLisible(s.expire_at);
+  }
+
   function construireEcranCode() {
     var s = seanceDuPoste();
     var texte = $("#texte-seance-poste");
     texte.textContent = s
-      ? "Séance ouverte : groupe « " + s.groupe + " », niveau " + s.niveau + ", jusqu'à " + heureLisible(s.expire_at) +
-        ". Pour une autre séance, saisissez son code."
-      : "Saisissez le code affiché dans Outil Stats, rubrique « Cycle d'initiation ».";
+      ? "Poste ouvert (" + descriptionSeance(s) + "). Pour un autre code, saisissez-le ci-dessous."
+      : "Ouvrez le fichier lanceur posé sur le bureau, ou saisissez le code affiché dans Outil Stats, rubrique « Cycle d'initiation ».";
     if (ouvertureEnCours) return; // message « Connexion… » en cours : on le laisse
     var msg = $("#message-code");
     msg.className = "message";
@@ -298,8 +320,9 @@
           return;
         }
         ecrire(CLE_SEANCE, rep.corps);
-        // Une autre séance (autre groupe) : la personne de l'onglet n'est plus valable.
+        // Un autre code (autres groupes) : la personne et le groupe de l'onglet ne sont plus valables.
         oublierPersonne();
+        choisirGroupe(null);
         aller("choix");
       })
       .catch(function () {
@@ -309,15 +332,59 @@
       .then(function () { bouton.disabled = false; ouvertureEnCours = false; });
   }
 
+  /* Groupe choisi dans cet onglet (code du mois avec plusieurs groupes). */
+  var CLE_GROUPE = "cycle-initiation.groupe";
+
+  function choisirGroupe(id) {
+    try {
+      if (id === null) sessionStorage.removeItem(CLE_GROUPE);
+      else sessionStorage.setItem(CLE_GROUPE, String(id));
+    } catch (e) { /* ignoré */ }
+  }
+
+  /* Groupe affiché : le seul, ou celui choisi dans l'onglet ; null s'il faut d'abord choisir. */
+  function groupeCourant(s) {
+    if (s.groupes.length === 1) return s.groupes[0];
+    var id = null;
+    try { id = sessionStorage.getItem(CLE_GROUPE); } catch (e) { /* ignoré */ }
+    for (var i = 0; i < s.groupes.length; i++) if (String(s.groupes[i].id) === id) return s.groupes[i];
+    return null;
+  }
+
   function construireChoix() {
     var grille = $("#grille-prenoms");
     var s = seanceDuPoste();
     grille.innerHTML = "";
     if (!s) { aller("preparation", true); return; }
-    if (!s.usagers.length) {
+    var groupe = groupeCourant(s);
+    $("#btn-changer-groupe").hidden = !groupe || s.groupes.length < 2;
+    if (!s.groupes.length) {
+      $("#titre-choix").textContent = "Qui est devant ce poste ?";
+      grille.innerHTML = "<p>Aucun groupe avec des usagers. Ajoutez les prénoms dans Outil Stats, puis revenez ici.</p>";
+      relireSeance();
+      return;
+    }
+    if (!groupe) {
+      $("#titre-choix").textContent = "Quel est votre groupe ?";
+      s.groupes.forEach(function (g) {
+        var b = document.createElement("button");
+        b.className = "bouton";
+        b.appendChild(document.createTextNode(g.libelle));
+        var info = document.createElement("small");
+        info.className = "avancement";
+        info.textContent = g.usagers.length + " personne" + (g.usagers.length > 1 ? "s" : "");
+        b.appendChild(info);
+        b.addEventListener("click", function () { choisirGroupe(g.id); construireChoix(); });
+        grille.appendChild(b);
+      });
+      relireSeance();
+      return;
+    }
+    $("#titre-choix").textContent = "Qui est devant ce poste ?";
+    if (!groupe.usagers.length) {
       grille.innerHTML = "<p>Aucun usager dans ce groupe. Ajoutez les prénoms dans Outil Stats, puis revenez ici.</p>";
     }
-    s.usagers.forEach(function (u) {
+    groupe.usagers.forEach(function (u) {
       var av = avancementN1(u);
       var b = document.createElement("button");
       b.className = "bouton" + (av.termine ? " fait" : "");
@@ -334,6 +401,18 @@
     relireSeance();
   }
 
+  $("#btn-changer-groupe").addEventListener("click", function () {
+    choisirGroupe(null);
+    construireChoix();
+  });
+
+  /* Empreinte de ce qui s'affiche au choix : groupes, prénoms et avancement reçu. */
+  function empreinteChoix(s) {
+    return JSON.stringify((s.groupes || []).map(function (g) {
+      return [g.id, g.usagers.map(function (u) { return [u.id, (u.etapes || []).length]; })];
+    }));
+  }
+
   /* Prénoms à jour (un usager ajouté en cours de séance), sans bloquer l'écran. */
   function relireSeance() {
     var s = seanceDuPoste();
@@ -346,10 +425,9 @@
         return;
       }
       if (!rep.ok) return;
-      var avant = s.usagers.map(function (u) { return u.id; }).join(",");
       ecrire(CLE_SEANCE, rep.corps);
-      var apres = rep.corps.usagers.map(function (u) { return u.id; }).join(",");
-      if (avant !== apres && etat.ecran === "choix") construireChoix();
+      var nouvelle = seanceDuPoste();
+      if (nouvelle && empreinteChoix(s) !== empreinteChoix(nouvelle) && etat.ecran === "choix") construireChoix();
     }).catch(function () { /* hors ligne : la liste gardée suffit */ });
   }
 
@@ -711,11 +789,20 @@
 
   /* ---------- Liaison Outil Stats ---------- */
 
-  /* Séance de ce poste, tant qu'elle est ouverte (jusqu'à minuit le jour de la séance). */
+  /* Code ouvert sur ce poste, tant qu'il est valable (minuit pour un code d'un jour, fin du mois
+     pour le code du mois). Une réponse d'avant le code du mois n'a pas de groupes : un seul. */
   function seanceDuPoste() {
     var s = lire(CLE_SEANCE, null);
     if (!s || !s.jeton || !Array.isArray(s.usagers)) return null;
-    return new Date(s.expire_at).getTime() > Date.now() ? s : null;
+    if (new Date(s.expire_at).getTime() <= Date.now()) return null;
+    if (!Array.isArray(s.groupes)) s.groupes = [{ id: 0, libelle: s.groupe, usagers: s.usagers }];
+    return s;
+  }
+
+  /* Niveau d'une étape d'après son nom (« n1-souris » → 1). */
+  function niveauEtape(etape) {
+    var m = /^n([1-4])-/.exec(etape);
+    return m ? Number(m[1]) : undefined;
   }
 
   /* Appel à l'API ; résout { ok, statut, corps } ou rejette si le réseau ne répond pas. */
@@ -753,6 +840,7 @@
       client_id: identifiantUnique(),
       jeton: s.jeton,
       usager_id: etat.usager.id,
+      niveau: niveauEtape(etape),
       etape: etape,
       donnees: donnees,
       fait_at: new Date().toISOString()
@@ -791,7 +879,10 @@
     var jeton = file[0].jeton;
     var paquet = file.filter(function (r) { return r.jeton === jeton; }).slice(0, 200);
     var corps = paquet.map(function (r) {
-      return { client_id: r.client_id, usager_id: r.usager_id, etape: r.etape, donnees: r.donnees, fait_at: r.fait_at };
+      var envoi = { client_id: r.client_id, usager_id: r.usager_id, etape: r.etape, donnees: r.donnees, fait_at: r.fait_at };
+      var niveau = r.niveau || niveauEtape(r.etape);
+      if (niveau) envoi.niveau = niveau;
+      return envoi;
     });
     appelApi("POST", "/cycle/poste/resultats", jeton, { resultats: corps })
       .then(function (rep) {
@@ -823,13 +914,22 @@
     var refuses = lire(CLE_REFUSES, []).length;
     var s = seanceDuPoste();
     var morceaux = [];
-    morceaux.push(s ? "Séance : " + s.groupe + ", niveau " + s.niveau + "." : "Aucune séance ouverte sur ce poste.");
+    morceaux.push(s ? "Poste ouvert : " + descriptionSeance(s) + "." : "Aucun code ouvert sur ce poste.");
     morceaux.push(attente ? attente + " résultat" + (attente > 1 ? "s" : "") + " en attente d'envoi." : "Tout est envoyé à Outil Stats.");
     if (refuses) morceaux.push(refuses + " refusé" + (refuses > 1 ? "s" : "") + " par Outil Stats (code fermé).");
     el.textContent = morceaux.join(" ");
   }
 
   window.addEventListener("online", function () { planifierEnvoi(500); });
+
+  /* Session privée : fermer le navigateur efface ce qui n'est pas encore parti.
+     Le navigateur demande alors confirmation (avec son propre message). */
+  window.addEventListener("beforeunload", function (e) {
+    if (!lire(CLE_FILE, []).length) return;
+    envoyer();
+    e.preventDefault();
+    e.returnValue = "";
+  });
 
   /* ---------- Démarrage ---------- */
   reveillerServeur();

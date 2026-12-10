@@ -30,7 +30,7 @@ qui l'enregistre comme les autres étapes.
 
 | Table | Contenu |
 |---|---|
-| `cycle_groupes` | groupe d'un CoNum : antenne, libellé, dates, archivé |
+| `cycle_groupes` | groupe d'un CoNum : libellé, archivé |
 | `cycle_usagers` | prénom ou pseudo seulement (pas de nom, pas de téléphone), groupe |
 | `cycle_seances` | groupe, niveau (1 à 4), date, empreinte du code (jamais le code en clair), expiration, révocation |
 | `cycle_resultats` | usager, séance, étape, données (réponses, score), identifiant unique fourni par le poste pour éviter les doublons, date de réception |
@@ -80,3 +80,63 @@ avant d'ouvrir un nouveau code.
 2. Aucune variable Render à changer : l'origine du cycle est autorisée dans le
    code, pour la seule partie poste.
 3. Release de l'app du cycle.
+
+## Code du mois et fichier lanceur (10 décembre 2026)
+
+Constat : les usagers viennent 4 jours d'affilée et les postes sont en
+**session privée** (tout ce que le navigateur garde disparaît à la
+fermeture). Avec le code d'un jour, le CoNum devrait se connecter à Outil
+Stats chaque matin et ressaisir le code sur chaque poste.
+
+Souhait : chaque jour, l'usager n'a qu'à cliquer sur son prénom ; le CoNum ne
+met à jour les postes qu'**une fois par mois**.
+
+Ce qui est en place (Outil Stats, migration 043, et app du cycle) :
+- **Code du mois** : propre au CoNum (pas à l'antenne : les groupes sont
+  rattachés au CoNum qui les crée). Dans Outil Stats, rubrique « Cycle
+  d'initiation », bloc « Postes : code du mois » : préparer le code du mois en
+  cours ou du mois suivant, le remplacer, le révoquer. Valable du 1er au
+  dernier jour du mois, heure de Paris. Gardé chiffré côté serveur pour que le
+  lanceur puisse être retéléchargé à tout moment.
+- **Fichier lanceur** : bouton « Télécharger le fichier lanceur »
+  (`Cycle d'initiation.html`). Fichier HTML posé sur le bureau de chaque
+  poste, remplacé une fois par mois (par exemple avec une clé USB). Il contient
+  le code du mois en cours, et celui du mois suivant s'il est déjà prêt : il
+  passe seul au nouveau code le 1er du mois. Au double-clic, il ouvre l'app
+  avec `?code=` ; périmé, il dit de demander le nouveau fichier. La session
+  privée ne le touche pas, puisqu'il est sur le disque.
+- **Groupes** : le poste reçoit les groupes **non archivés** du CoNum qui ont
+  au moins un usager. Un seul groupe : ses prénoms s'affichent directement ;
+  plusieurs : « Quel est votre groupe ? » d'abord, avec un bouton « Changer de
+  groupe ». D'où la consigne : archiver un groupe quand son cycle est terminé.
+  (Des dates de début et de fin par groupe pourraient trier automatiquement ;
+  pas fait, l'archivage suffit pour l'instant.)
+- **Reprise depuis Outil Stats** : chaque usager arrive sur le poste avec ses
+  étapes déjà reçues. L'avancement affiché, le « Reprendre où j'en étais » et
+  « Niveau 1 terminé » en tiennent compte ; une étape déjà reçue n'est pas
+  renvoyée. Si des résultats n'ont pas pu partir (pas de réseau), le
+  navigateur demande confirmation avant de fermer l'onglet.
+- **Niveau** : avec le code du mois, il n'est plus porté par le code. Le poste
+  envoie le niveau de chaque étape (`n1-…` → 1). Reste à faire avec le
+  niveau 2 : l'app proposera à chaque usager le premier niveau qu'il n'a pas
+  terminé, et le CoNum pourra le changer depuis son menu.
+- **Code d'un jour** : toujours possible, en dépannage (poste sans lanceur),
+  dans la fiche du groupe.
+
+Risque accepté : pendant le mois, quiconque ouvre le lanceur sur un poste voit
+les prénoms (ou pseudos) des groupes non archivés du CoNum et pourrait envoyer
+de faux résultats. Limité aux prénoms, révocable, expire en fin de mois.
+
+Limite : un code du mois par CoNum. Si deux CoNum se partagent les mêmes
+postes, chacun a son lanceur (deux fichiers sur le bureau).
+
+Mise en production : migration 043 sur la base de production après la fusion
+dans Outil Stats, puis release de l'app du cycle. L'app reste compatible avec
+un serveur qui n'a pas encore le code du mois.
+
+### Plus tard : réseau privé
+
+Tous les postes seront reliés par un réseau privé. Il deviendra alors
+possible de se passer du fichier lanceur : par exemple un lanceur unique sur
+un dossier partagé, ou une reconnaissance des postes par le réseau, sans
+code à mettre à jour. À réétudier quand ce réseau existera.

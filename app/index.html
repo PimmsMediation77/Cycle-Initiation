@@ -19,7 +19,7 @@
   <div class="conum-menu" id="conum-menu" hidden>
     <p class="conum-poste" id="texte-seance">Personne n'est au poste.</p>
     <button class="conum-item" data-aller="choix">👤 Qui est au poste ?</button>
-    <button class="conum-item" data-aller="preparation">🔑 Code de séance</button>
+    <button class="conum-item" data-aller="preparation">🔑 Code du poste</button>
     <button class="conum-item" data-aller="resultats">📊 Résultats</button>
     <button class="conum-item conum-alerte" id="btn-terminer-quand-meme" hidden>✔ Terminer son formulaire quand même</button>
     <p class="conum-envoi" id="texte-envoi"></p>
@@ -30,18 +30,19 @@
 <!-- Écrans CoNum : retour à l'atelier en cours -->
 <button class="bouton bouton-secondaire bouton-petit retour-atelier" id="btn-retour-atelier" hidden>← Retour à l'atelier</button>
 
-<!-- ============ Code de séance (CoNum) ============
-     Le CoNum ouvre la séance du jour dans Outil Stats (rubrique Cycle d'initiation) et saisit
-     ici le code affiché. Le poste reçoit la liste des prénoms du groupe. -->
+<!-- ============ Code (CoNum) ============
+     D'habitude, le fichier lanceur posé sur le bureau ouvre l'app avec le code du mois
+     (?code=…) et cet écran ne fait que passer. Sinon, le CoNum saisit ici le code affiché dans
+     Outil Stats (code du mois ou code d'un jour). Le poste reçoit les prénoms des groupes. -->
 <section class="ecran ecran-conum" data-ecran="preparation">
   <div class="conteneur">
-    <h1>Code de séance</h1>
-    <p id="texte-seance-poste">Saisissez le code affiché dans Outil Stats, rubrique « Cycle d'initiation ».</p>
+    <h1>Ouvrir l'atelier sur ce poste</h1>
+    <p id="texte-seance-poste">Ouvrez le fichier lanceur posé sur le bureau, ou saisissez le code affiché dans Outil Stats, rubrique « Cycle d'initiation ».</p>
     <form id="form-code" class="form-code" novalidate>
-      <label for="champ-code">Code de séance</label>
+      <label for="champ-code">Code</label>
       <input type="text" id="champ-code" class="champ-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7P 2QX">
       <div class="actions">
-        <button class="bouton" type="submit" id="btn-ouvrir-seance">Ouvrir la séance</button>
+        <button class="bouton" type="submit" id="btn-ouvrir-seance">Ouvrir</button>
       </div>
       <div id="message-code" class="message" role="status" aria-live="polite"></div>
     </form>
@@ -51,8 +52,11 @@
 <!-- ============ Qui est au poste ? (CoNum) ============ -->
 <section class="ecran ecran-conum" data-ecran="choix">
   <div class="conteneur">
-    <h1>Qui est devant ce poste ?</h1>
+    <h1 id="titre-choix">Qui est devant ce poste ?</h1>
     <div id="grille-prenoms" class="grille-prenoms"></div>
+    <div class="actions">
+      <button class="bouton bouton-secondaire bouton-petit" id="btn-changer-groupe" hidden>← Changer de groupe</button>
+    </div>
   </div>
 </section>
 
@@ -303,7 +307,7 @@
 <section class="ecran ecran-conum" data-ecran="resultats">
   <div class="conteneur large">
     <h1>Résultats enregistrés sur ce poste</h1>
-    <p class="note">Maquette : les résultats restent dans ce navigateur. Téléchargez-les pour les garder.</p>
+    <p class="note">Copie locale : les résultats sont envoyés à Outil Stats. En session privée, cette copie disparaît à la fermeture du navigateur.</p>
     <div id="tableau-resultats"></div>
     <div class="actions">
       <button class="bouton" id="btn-telecharger">Télécharger (CSV)</button>
