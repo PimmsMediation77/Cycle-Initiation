@@ -1,7 +1,46 @@
 {
-  "version": "0.1.2",
-  "updatedAt": "2026-12-10T11:55:27.041Z",
+  "version": "0.1.3",
+  "updatedAt": "2026-12-10T13:18:06.111Z",
   "releases": [
+    {
+      "version": "0.1.3",
+      "tag": "v0.1.3",
+      "date": "2026-12-10",
+      "releaseType": "patch",
+      "nature": "nouveautes",
+      "resume": "L'app porte maintenant l'identité Pimms sur tous les écrans : on sait toujours où l'on est.",
+      "points": [
+        "Un bandeau en haut de chaque écran : logo Pimms Médiation 77 Melun, « Cycle d'initiation » et l'atelier en cours.",
+        "Sur les écrans CoNum, le bandeau indique « Espace CoNum » et porte le bouton « Retour à l'atelier ».",
+        "Le bandeau reste visible quand on fait défiler la page ; il s'efface pendant les exercices Limbo, qui ont leur propre barre."
+      ],
+      "elements": [
+        {
+          "type": "chore",
+          "typeLabel": "Maintenance",
+          "scope": "scripts",
+          "description": "ajoute v0.1.3.json",
+          "breaking": false,
+          "hash": "48b4f64"
+        },
+        {
+          "type": "feat",
+          "typeLabel": "Ajouté",
+          "scope": "charte",
+          "description": "bandeau Pimms sur tous les écrans",
+          "breaking": false,
+          "hash": "bdcb019"
+        },
+        {
+          "type": "fix",
+          "typeLabel": "Corrigé",
+          "scope": "release",
+          "description": "étiquette « Nouveautés » ou « Corrections » selon le contenu",
+          "breaking": false,
+          "hash": "be51f2c"
+        }
+      ]
+    },
     {
       "version": "0.1.2",
       "tag": "v0.1.2",

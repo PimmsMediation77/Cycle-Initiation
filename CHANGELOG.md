@@ -2,6 +2,20 @@
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.1.3](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.2...v0.1.3) (2026-12-10)
+
+### Ajouté
+
+* **charte:** bandeau Pimms sur tous les écrans ([bdcb019](https://github.com/PimmsMediation77/Cycle-Initiation/commit/bdcb0198487cd39908a3bc1635404486c0c33ed1))
+
+### Corrigé
+
+* **release:** étiquette « Nouveautés » ou « Corrections » selon le contenu ([be51f2c](https://github.com/PimmsMediation77/Cycle-Initiation/commit/be51f2c8af9c8ce3eb4a126ffdf6bd81264d93a3))
+
+### Maintenance
+
+* **scripts:** ajoute v0.1.3.json ([48b4f64](https://github.com/PimmsMediation77/Cycle-Initiation/commit/48b4f6478cafc8e90f6b862ce504adb1b2668f27))
+
 ## [0.1.2](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.1...v0.1.2) (2026-12-10)
 
 ### Ajouté

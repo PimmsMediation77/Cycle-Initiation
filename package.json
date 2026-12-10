@@ -1,6 +1,6 @@
 {
   "name": "cycle-initiation",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Cycle d'initiation au numérique PIMMS : parcours usager en 4 niveaux et suivi CoNum.",
   "type": "module",
