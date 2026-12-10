@@ -1272,14 +1272,7 @@
   var MISSIONS = [
     { id: "recherche", texte: "Avec la barre de recherche, retrouvez le mail de « Ma Mutuelle » et ouvrez-le.",
       aide: "Cliquez dans la barre « Rechercher » tout en haut, écrivez mutuelle, puis cliquez sur le mail trouvé.",
-      // Ouvert depuis les résultats d'une recherche, quel que soit le mot tapé (mutuelle, mutu, relevé…).
-      verifier: function (mx) { return mx.etat.ouvert === "mutuelle" && !!mx.etat.recherche.trim(); },
-      presque: function (e, mx) {
-        if (e.type === "ouvrir" && e.id === "mutuelle" && !mx.etat.recherche.trim()) {
-          return "Le mail est ouvert, mais sans la recherche. Cliquez sur « ← Retour », puis écrivez mutuelle dans la barre « Rechercher » tout en haut.";
-        }
-        return null;
-      } },
+      verifier: function (mx) { return normaliser(mx.etat.recherche).indexOf("mutuelle") >= 0 && mx.etat.ouvert === "mutuelle"; } },
     { id: "dossier", texte: "Créez un dossier nommé « Santé ».",
       aide: "Dans le volet de gauche, à côté de « Dossiers », cliquez sur « + ». Écrivez Santé, puis appuyez sur Entrée.",
       verifier: function (mx) { return !!mx.dossierNomme("Santé"); } },
@@ -1375,11 +1368,7 @@
         var s = suivi[m.id];
         if (!s.fait && m.verifier(mx)) { s.fait = true; s.passe = false; reussies.push(m); }
       });
-      if (reussies.length) { rendrePanneau(!courante() ? "✓ Toutes les missions sont faites, bravo !" : "✓ Mission réussie !", "ok"); return; }
-      // Presque : on dit ce qui manque.
-      var m = courante();
-      var conseil = m && m.presque ? m.presque(e, mx) : null;
-      if (conseil) rendrePanneau(conseil, "aide");
+      if (reussies.length) rendrePanneau(!courante() ? "✓ Toutes les missions sont faites, bravo !" : "✓ Mission réussie !", "ok");
     });
 
     rendrePanneau();
