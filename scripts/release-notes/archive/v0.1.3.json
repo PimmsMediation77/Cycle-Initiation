@@ -1,0 +1,8 @@
+{
+  "resume": "L'app porte maintenant l'identité Pimms sur tous les écrans : on sait toujours où l'on est.",
+  "points": [
+    "Un bandeau en haut de chaque écran : logo Pimms Médiation 77 Melun, « Cycle d'initiation » et l'atelier en cours.",
+    "Sur les écrans CoNum, le bandeau indique « Espace CoNum » et porte le bouton « Retour à l'atelier ».",
+    "Le bandeau reste visible quand on fait défiler la page ; il s'efface pendant les exercices Limbo, qui ont leur propre barre."
+  ]
+}
