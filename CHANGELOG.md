@@ -2,6 +2,22 @@
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.1.2](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.1...v0.1.2) (2026-12-10)
+
+### Ajouté
+
+* **app:** code du mois, choix du groupe et reprise depuis Outil Stats ([80d3e26](https://github.com/PimmsMediation77/Cycle-Initiation/commit/80d3e261f40444ffe1ea2b4ca546ea2112711fb7))
+* **app:** niveau 2, navigateur web et explorateur Windows ([70cd0be](https://github.com/PimmsMediation77/Cycle-Initiation/commit/70cd0be24167a5e8bf4760ef5bd2a8dcf0c8ab83))
+* **release:** notes de version et page « Nouveautés » ([3d7fa86](https://github.com/PimmsMediation77/Cycle-Initiation/commit/3d7fa8624dea1197c1d16f4d6b4c56a5bacfb469))
+
+### Corrigé
+
+* **niveau2:** retours du test à blanc ([92af078](https://github.com/PimmsMediation77/Cycle-Initiation/commit/92af07805c350788a280a862752cdf2af72f74cf))
+
+### Documentation
+
+* **plan:** déroulé du niveau 2 et accès par code du mois ([2c954c4](https://github.com/PimmsMediation77/Cycle-Initiation/commit/2c954c4892531b9ff5531ce4838cd64c84fb51aa))
+
 ## [0.1.1](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.0...v0.1.1) (2026-12-09)
 
 ## 0.1.0 (2026-12-09)
