@@ -317,14 +317,72 @@ Notions :
   ne clique pas, je contacte.
 
 Exercices externes (déjà utilisés) : quiz hameçonnage Google, quiz Permis
-Internet ; ressources : fiche réflexe Cybermalveillance, conseils CNIL.
+Internet ; ressources : fiche réflexe Cybermalveillance, conseils CNIL. Ils
+sont proposés sur l'écran de fin (« Pour aller plus loin », avec le CoNum),
+pas dans le parcours noté.
 
-Exercices intégrés :
-- « Que feriez-vous ? » : les 4 situations de la présentation (WhatsApp, SMS
-  cadeau, photo sans source, banque qui demande le code) ;
-- vrai ou faux (diapo 18) ;
-- repérer les signaux d'alerte dans un faux SMS ou un faux mail ;
-- remettre dans l'ordre les étapes à suivre après une arnaque.
+Format : **une seule séance d'1 h**, comme les niveaux 2 et 3. Les exemples
+reprennent ceux des diapos (publications, SMS La Poste, mail « compte
+suspendu », fausse page de banque, iPhone à gagner, faux proche), redessinés
+dans l'app. Dernier atelier du cycle : il se termine par le questionnaire de
+fin.
+
+Écrans du niveau 4 (10 décembre 2026, temps indicatifs ; **maquette
+construite** dans `app/niveau4.js`, à tester en atelier) :
+
+Partie A, les fake news (environ 12 min)
+1. **Bienvenue niveau 4** (2 min) : écran commun, niveaux 1 à 3 cochés.
+2. **Fake news : les signes qui doivent faire douter** (5 min) : définition
+   (une info populaire n'est pas forcément vraie) et les 6 signes (diapo 4),
+   puis 6 fausses publications redessinées (diapos 5 et 6) : « Quel signe
+   doit vous faire douter ? », 3 choix.
+3. **Je vérifie une information** (5 min) : Qui ? Quand ? Où ? Ailleurs ?
+   (diapo 7) et les images détournées ou créées par IA (diapo 8), puis une
+   publication « aide de 500 € pour tous » à passer aux 4 questions, et la
+   décision finale « je partage ou pas ? ».
+
+Partie B, les arnaques (environ 38 min)
+4. **Que cherche l'arnaqueur ?** (4 min) : ce qu'il veut (argent, mot de
+   passe, coordonnées bancaires, codes, informations personnelles) et ses
+   leviers (diapo 9), puis jeu d'association : 5 phrases d'arnaque à ranger
+   sous urgence, peur, récompense, fausse autorité, demande inhabituelle.
+5. **Repérer les signaux d'alerte** (8 min) : la règle « urgence + lien +
+   demande d'information = je m'arrête et je vérifie » (diapo 10), puis
+   3 faux messages (SMS du colis, mail « compte suspendu », fausse page de
+   banque, diapos 10 et 11) où l'usager clique sur chaque signal. Cliquer
+   sur une partie normale explique pourquoi elle ne l'est pas.
+6. **Vrai message ou arnaque ?** (10 min) : la messagerie du niveau 3, avec
+   une boîte où se mêlent vrais messages et arnaques (fausse Assurance
+   maladie, faux frais de livraison, fausse banque, faux gain). L'usager
+   ouvre chaque message et signale les arnaques (« ⚠️ Signaler »). Cliquer
+   sur le lien d'une arnaque ouvre un avertissement (« dans la vraie vie, ce
+   lien était un piège ») ; signaler un vrai message explique pourquoi il
+   est fiable.
+7. **Que feriez-vous ?** (6 min) : les 4 situations de la présentation
+   (WhatsApp à partager, SMS iPhone, photo sans source, banque qui demande
+   le code) plus le faux proche (diapo 11) : choisir le premier réflexe.
+8. **J'ai un doute ou j'ai cliqué : que faire ?** (5 min) : ce qu'une banque
+   ou une administration ne demande jamais (diapo 12), puis tri « je le fais
+   / je ne le fais pas » sur les gestes après une arnaque (diapo 13 et des
+   pièges : rappeler le numéro du message, tout effacer, attendre). Le tri
+   remplace la remise dans l'ordre prévue d'abord : la diapo 13 est une
+   liste, pas une suite d'étapes.
+9. **Petit contrôle** (4 min) : le vrai ou faux de la diapo 18 (5 phrases)
+   et un SMS à juger, **une seule réponse par question** (réussi ou non
+   réussi), puisque ce sont des questions à choix.
+10. **Mon point d'arrivée** (3 min) : questionnaire de fin, les 8 phrases
+    « Je me sens capable de… » du point de départ, avec les mêmes visages.
+11. **Fin du cycle** : bravo, le réflexe à retenir (Stop, je regarde, je
+    vérifie, je ne clique pas, je contacte, diapo 19) et « Pour aller plus
+    loin ».
+
+Laissé de côté : les appels frauduleux autrement qu'en situation (pas de
+simulation d'appel), la protection des appareils (antivirus, mises à jour),
+les réglages de confidentialité des réseaux sociaux.
+
+Étapes envoyées à Outil Stats : `n4-<écran>`, `n4-<écran>-resultat`,
+`n4-tri-resultat`, `n4-point-d-arrivee` (les 8 réponses, à comparer avec
+`n1-point-de-depart`), puis `n4-bilan`.
 
 Vocabulaire : à créer (arnaque, lien, code, mot de passe, source, vérifier).
 Le mot de passe est déjà dans la catégorie Usages.
@@ -339,6 +397,9 @@ Mêmes questions aux deux moments, en deux parties :
 
 Le questionnaire de début est passé à la fin de la première séance, réuni
 avec le mini-test du niveau 1 en un seul formulaire (voir le niveau 1).
+Le questionnaire de fin est l'écran « Mon point d'arrivée » du niveau 4 : les
+8 phrases seulement, le petit test de chaque niveau étant déjà son petit
+contrôle (décidé le 10 décembre 2026).
 
 Le CoNum voit, par usager et par groupe, les réponses du début à côté de
 celles de la fin.
@@ -401,3 +462,11 @@ Décidé le 9 décembre 2026 :
   d'exercice : prénom + `.atelier@exemple.fr`, mot de passe `Atelier77`.
   Étapes envoyées : `n3-<écran>`, `n3-<écran>-resultat`, `n3-missions-resultat`,
   `n3-bilan`. Outil Stats n'a rien à changer (niveaux 1 à 4 déjà prévus).
+- niveau 4 construit en maquette le 10 décembre 2026 (`app/niveau4.js`, chargé
+  après `app/niveau3.js` : il reprend son quiz et sa messagerie, qui accepte
+  maintenant d'autres messages, des liens et un bouton « Signaler »). Étapes
+  envoyées : `n4-<écran>`, `n4-<écran>-resultat`, `n4-point-d-arrivee`,
+  `n4-bilan`. L'écran Résultats du CoNum a un tableau « Atelier 4 », avec le
+  point d'arrivée. Une fois le niveau 4 terminé, l'accueil annonce la fin du
+  cycle. Reste à faire côté Outil Stats : afficher l'écart entre
+  `n1-point-de-depart` et `n4-point-d-arrivee`.
