@@ -7,6 +7,7 @@ window.RELEASES_DATA = {
       "tag": "v0.1.2",
       "date": "2026-12-10",
       "releaseType": "patch",
+      "nature": "nouveautes",
       "resume": "L'atelier 2 « Internet et les dossiers » est prêt, et les postes s'ouvrent avec le fichier lanceur du mois.",
       "points": [
         "Atelier 2 : le bureau, internet, le navigateur, faire une recherche, fichiers et dossiers, l'explorateur, des missions et un petit contrôle.",

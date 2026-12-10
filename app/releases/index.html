@@ -49,6 +49,13 @@
     return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso + "T00:00:00"));
   }
   var TYPES = { major: "Grande nouveauté", minor: "Nouveautés", patch: "Corrections", initial: "Première version" };
+  /* Étiquette : la nature de la version (nouveautés ou corrections), sinon le type de numéro. */
+  function etiquette(v) {
+    if (v.releaseType === "initial" || v.releaseType === "major") return TYPES[v.releaseType];
+    if (v.nature) return v.nature === "nouveautes" ? "Nouveautés" : "Corrections";
+    return TYPES[v.releaseType] || "Version";
+  }
+  function estCorrectif(v) { return v.nature ? v.nature === "corrections" : v.releaseType === "patch"; }
 
   window.addEventListener("DOMContentLoaded", function () {
     var zone = document.getElementById("liste");
@@ -60,9 +67,9 @@
       var elements = (v.elements || []).map(function (e) {
         return "<li>" + echapper(e.typeLabel) + " : " + echapper(e.description) + ' <span class="hash">' + echapper(e.hash) + "</span></li>";
       }).join("");
-      return '<article class="version' + (v.releaseType === "patch" ? " correctif" : "") + '">' +
+      return '<article class="version' + (estCorrectif(v) ? " correctif" : "") + '">' +
         '<div class="version-haut"><h2>Version ' + echapper(v.version) + ' <span class="version-date">· ' + echapper(dateLisible(v.date)) + "</span></h2>" +
-        '<span class="pastille">' + echapper(TYPES[v.releaseType] || "Version") + "</span></div>" +
+        '<span class="pastille">' + echapper(etiquette(v)) + "</span></div>" +
         (v.resume ? '<p class="resume">' + echapper(v.resume) + "</p>" : "") +
         (points ? '<ul class="points">' + points + "</ul>" : "") +
         (elements ? '<details class="details"><summary>Détails techniques</summary><ul>' + elements + "</ul></details>" : "") +

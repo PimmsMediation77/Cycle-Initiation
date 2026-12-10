@@ -91,6 +91,9 @@ export function mettreAJourNotes() {
     tag: `${TAG_PREFIX}${version}`,
     date: new Date().toISOString().slice(0, 10),
     releaseType: typeDeVersion(precedente, version),
+    // Avant la 1.0, une fonctionnalité ne fait monter que le dernier chiffre :
+    // l'étiquette de la page suit donc le contenu, pas le numéro.
+    nature: liste.some((c) => c.type === "feat" || c.breaking) ? "nouveautes" : "corrections",
     resume: note.resume,
     points: note.points,
     elements: liste.slice(0, 30),
