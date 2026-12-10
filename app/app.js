@@ -296,6 +296,9 @@
       b.classList.toggle("actif", b.getAttribute("data-aller") === nom);
     });
     $("#btn-retour-atelier").hidden = !(conum && etat.prenom);
+    var niv = NIVEAUX[etat.niveau];
+    $("#entete-atelier").textContent = conum ? "Espace CoNum"
+      : (etat.prenom && niv ? "Atelier " + etat.niveau + " · " + niv.titre.charAt(0).toUpperCase() + niv.titre.slice(1) : "");
 
     if (nom === "choix") construireChoix();
     if (nom === "resultats") construireResultats();

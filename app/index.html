@@ -13,6 +13,17 @@
 </head>
 <body>
 
+<!-- ============ Bandeau Pimms : présent sur tous les écrans (identité visuelle) ============ -->
+<header class="entete">
+  <img src="assets/logo-pimms77.png" alt="Pimms Médiation 77 Melun" class="entete-logo">
+  <div class="entete-titre">
+    <strong>Cycle d'initiation</strong>
+    <span id="entete-atelier"></span>
+  </div>
+  <!-- Écrans CoNum : retour à l'atelier en cours -->
+  <button class="bouton bouton-secondaire bouton-petit retour-atelier" id="btn-retour-atelier" hidden>← Retour à l'atelier</button>
+</header>
+
 <!-- ============ Accès CoNum : un seul bouton, qui ouvre un menu ============ -->
 <div class="conum" id="conum">
   <button class="conum-bouton" id="conum-bouton" aria-haspopup="true" aria-expanded="false" aria-controls="conum-menu">⚙ CoNum</button>
@@ -32,8 +43,6 @@
   </div>
 </div>
 
-<!-- Écrans CoNum : retour à l'atelier en cours -->
-<button class="bouton bouton-secondaire bouton-petit retour-atelier" id="btn-retour-atelier" hidden>← Retour à l'atelier</button>
 
 <!-- ============ Code (CoNum) ============
      D'habitude, le fichier lanceur posé sur le bureau ouvre l'app avec le code du mois
@@ -68,7 +77,6 @@
 <!-- ============ Bienvenue (commune aux niveaux : app.js l'adapte au niveau du jour) ============ -->
 <section class="ecran" data-ecran="bienvenue">
   <div class="conteneur centre">
-    <img src="assets/logo-pimms77.png" alt="Pimms Médiation 77 Melun" class="logo">
     <h1>Bonjour <span class="prenom-courant"></span> !</h1>
     <p class="chapeau" id="texte-bienvenue">Bienvenue au cycle d'initiation.<br>En 4 ateliers, vous allez apprendre à utiliser un ordinateur, pas à pas.</p>
     <ol class="cycle">
@@ -301,7 +309,6 @@
 <!-- ============ Fin ============ -->
 <section class="ecran" data-ecran="fin">
   <div class="conteneur centre">
-    <img src="assets/logo-pimms77.png" alt="Pimms Médiation 77 Melun" class="logo">
     <p class="grand-emoji" aria-hidden="true">🎉</p>
     <h1>Bravo <span class="prenom-courant"></span> !</h1>
     <p class="chapeau">Vous avez terminé le premier atelier.<br>La prochaine fois : internet et les dossiers.</p>
@@ -419,7 +426,6 @@
 <!-- ============ N2. Fin ============ -->
 <section class="ecran" data-ecran="n2-fin">
   <div class="conteneur centre">
-    <img src="assets/logo-pimms77.png" alt="Pimms Médiation 77 Melun" class="logo">
     <p class="grand-emoji" aria-hidden="true">🎉</p>
     <h1>Bravo <span class="prenom-courant"></span> !</h1>
     <p class="chapeau">Vous avez terminé le deuxième atelier.<br>La prochaine fois : les mails.</p>
