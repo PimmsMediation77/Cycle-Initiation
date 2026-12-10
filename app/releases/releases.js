@@ -1,7 +1,96 @@
 window.RELEASES_DATA = {
-  "version": "0.1.3",
-  "updatedAt": "2026-12-10T13:18:06.111Z",
+  "version": "0.1.4",
+  "updatedAt": "2026-12-10T15:28:49.573Z",
   "releases": [
+    {
+      "version": "0.1.4",
+      "tag": "v0.1.4",
+      "date": "2026-12-10",
+      "releaseType": "patch",
+      "nature": "nouveautes",
+      "resume": "Le cycle est complet : les ateliers 3 (les mails) et 4 (la sécurité) sont disponibles, et le cycle se termine par le questionnaire de fin.",
+      "points": [
+        "Atelier 3, les mails : une fausse messagerie pour s'entraîner à se connecter, lire, écrire, joindre un fichier, répondre, transférer et ranger. Rien n'est vraiment envoyé.",
+        "Atelier 4, la sécurité : fake news, signaux d'alerte, tri entre vrais messages et arnaques dans la messagerie, situations « Que feriez-vous ? » et gestes après une arnaque. Aucun lien ne s'ouvre vraiment.",
+        "Fin du cycle : « Mon point d'arrivée » reprend les 8 phrases « Je me sens capable de… » du premier atelier, pour comparer le début et la fin.",
+        "Dans les ateliers 2 à 4, des boutons permettent de revenir à l'écran ou à la consigne précédents, ou de passer au suivant.",
+        "Menu CoNum : l'atelier du jour se choisit maintenant de 1 à 4. L'écran Résultats a un tableau par atelier."
+      ],
+      "elements": [
+        {
+          "type": "feat",
+          "typeLabel": "Ajouté",
+          "scope": "niveau4",
+          "description": "atelier 4, la sécurité, et fin du cycle",
+          "breaking": false,
+          "hash": "0fddd35"
+        },
+        {
+          "type": "docs",
+          "typeLabel": "Documentation",
+          "scope": "plan",
+          "description": "plan détaillé du niveau 4 (sécurité)",
+          "breaking": false,
+          "hash": "20b81ad"
+        },
+        {
+          "type": "fix",
+          "typeLabel": "Corrigé",
+          "scope": "niveau3",
+          "description": "mission recherche validée quel que soit le mot tapé",
+          "breaking": false,
+          "hash": "3365300"
+        },
+        {
+          "type": "other",
+          "typeLabel": "Autre",
+          "scope": "",
+          "description": "Revert \"fix(niveau3): mission recherche validée quel que soit le mot tapé\"",
+          "breaking": false,
+          "hash": "c51fc23"
+        },
+        {
+          "type": "fix",
+          "typeLabel": "Corrigé",
+          "scope": "niveau3",
+          "description": "mission recherche validée quel que soit le mot tapé",
+          "breaking": false,
+          "hash": "d8970ee"
+        },
+        {
+          "type": "feat",
+          "typeLabel": "Ajouté",
+          "scope": "niveau3",
+          "description": "atelier 3, les mails, dans une fausse messagerie",
+          "breaking": false,
+          "hash": "7d72ac6"
+        },
+        {
+          "type": "docs",
+          "typeLabel": "Documentation",
+          "scope": "plan",
+          "description": "plan détaillé du niveau 3 (mails)",
+          "breaking": false,
+          "hash": "c4e91dc"
+        },
+        {
+          "type": "fix",
+          "typeLabel": "Corrigé",
+          "scope": "niveau2",
+          "description": "retire le lien vers l'app vocabulaire en fin d'atelier",
+          "breaking": false,
+          "hash": "1eae5e2"
+        },
+        {
+          "type": "feat",
+          "typeLabel": "Ajouté",
+          "scope": "niveau2",
+          "description": "écran et consigne précédents ou suivants",
+          "breaking": false,
+          "hash": "06bd5e2"
+        }
+      ]
+    },
     {
       "version": "0.1.3",
       "tag": "v0.1.3",

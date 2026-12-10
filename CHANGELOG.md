@@ -2,6 +2,25 @@
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.1.4](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.3...v0.1.4) (2026-12-10)
+
+### Ajouté
+
+* **niveau2:** écran et consigne précédents ou suivants ([06bd5e2](https://github.com/PimmsMediation77/Cycle-Initiation/commit/06bd5e276db85ebcab7ab819acc47d5edb8e5c10))
+* **niveau3:** atelier 3, les mails, dans une fausse messagerie ([7d72ac6](https://github.com/PimmsMediation77/Cycle-Initiation/commit/7d72ac6cca5eadbe218d0b07e272888e8cbb3e05))
+* **niveau4:** atelier 4, la sécurité, et fin du cycle ([0fddd35](https://github.com/PimmsMediation77/Cycle-Initiation/commit/0fddd35e935ec1460068498223a840cd5a81ded4))
+
+### Corrigé
+
+* **niveau2:** retire le lien vers l'app vocabulaire en fin d'atelier ([1eae5e2](https://github.com/PimmsMediation77/Cycle-Initiation/commit/1eae5e279ae543972f550ebda8d49e27e859a8b6))
+* **niveau3:** mission recherche validée quel que soit le mot tapé ([3365300](https://github.com/PimmsMediation77/Cycle-Initiation/commit/33653004b9a98f57ed42442bc41e403e205e2702))
+* **niveau3:** mission recherche validée quel que soit le mot tapé ([d8970ee](https://github.com/PimmsMediation77/Cycle-Initiation/commit/d8970ee158c23882ac5e8aaea3c4afcc94d6e0d9))
+
+### Documentation
+
+* **plan:** plan détaillé du niveau 3 (mails) ([c4e91dc](https://github.com/PimmsMediation77/Cycle-Initiation/commit/c4e91dc5cdec7da6c5bcef2fabd39a12098999ec))
+* **plan:** plan détaillé du niveau 4 (sécurité) ([20b81ad](https://github.com/PimmsMediation77/Cycle-Initiation/commit/20b81add017715b0ceabbb2c506b90cc2746fc32))
+
 ## [0.1.3](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.2...v0.1.3) (2026-12-10)
 
 ### Ajouté
