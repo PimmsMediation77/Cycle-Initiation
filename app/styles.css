@@ -347,6 +347,11 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
 .n2-message { margin: 0; min-height: 1.5em; font-weight: 600; }
 .n2-message.ok { color: var(--ok); }
 .n2-message.erreur { color: var(--danger); }
+/* Consigne précédente / passer la consigne (exercices guidés). */
+.n2-pas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+/* Écran précédent / suivant, sous l'exercice. */
+.n2-nav { display: flex; gap: 12px; margin-top: 20px; }
+.n2-nav-apres { margin-left: auto; }
 .n2-message.aide { color: var(--texte); background: #fff7e0; border-radius: 10px; padding: 8px 12px; font-weight: 500; }
 .n2-intro { font-size: 1.1rem; color: var(--texte-doux); margin: 0 0 12px; }
 .n2-scene { user-select: none; }

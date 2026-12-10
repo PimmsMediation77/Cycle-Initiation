@@ -54,8 +54,46 @@
     "n2-missions": "n2-controle"
   };
 
+  /* Titres des écrans, pour les boutons « écran précédent / suivant ». */
+  var TITRES = {
+    "n2-bureau": "Le bureau",
+    "n2-internet": "Internet",
+    "n2-navigateur": "Le navigateur",
+    "n2-recherche": "La recherche",
+    "n2-fichiers": "Fichier, dossier, application",
+    "n2-explorateur": "L'explorateur",
+    "n2-missions": "Ranger ses fichiers",
+    "n2-controle": "Petit contrôle"
+  };
+
+  /* Retour à une consigne précédente : { ecran, depart, statuts }, lu par consignes(). */
+  var reprise = null;
+
   /* Résultats des exercices de la séance, repris dans le bilan final. */
   var resultats = {};
+
+  /* Sous chaque exercice : aller à l'écran d'avant ou d'après, même sans avoir fini. */
+  function navigationEcrans(ecran) {
+    var section = $('[data-ecran="' + ecran + '"]');
+    var nav = $(".n2-nav", section);
+    if (!nav) {
+      nav = el("nav", { class: "n2-nav", "aria-label": "Changer d'écran" });
+      $(".n2-exercice", section).insertAdjacentElement("afterend", nav);
+    }
+    nav.innerHTML = "";
+    var avant = Object.keys(SUITE).filter(function (k) { return SUITE[k] === ecran; })[0];
+    var apres = SUITE[ecran];
+    if (avant) {
+      var p = el("button", { type: "button", class: "bouton bouton-secondaire bouton-petit n2-nav-avant", text: "← " + TITRES[avant] });
+      p.addEventListener("click", function () { api.aller(avant); });
+      nav.appendChild(p);
+    }
+    if (apres) {
+      var s = el("button", { type: "button", class: "bouton bouton-secondaire bouton-petit n2-nav-apres", text: TITRES[apres] + " →" });
+      s.addEventListener("click", function () { api.aller(apres); });
+      nav.appendChild(s);
+    }
+  }
 
   function bilanExercice(statuts) {
     return {
@@ -108,12 +146,45 @@
      bonne zone clignote (l'étape compte « réussie après une aide »). Les clics sur la scène ne
      déclenchent rien d'autre : seules les actions prévues (apres) changent la scène. */
   function consignes(o) {
+    var ecran = o.panneau.closest("[data-ecran]").getAttribute("data-ecran");
     var i = 0;
     var erreurs = 0;
     var statuts = [];
     var attente = false;
 
+    // Retour à une consigne précédente : l'écran vient d'être reconstruit, on rejoue sans bruit
+    // les actions des consignes d'avant pour remettre la scène dans le bon état.
+    if (reprise && reprise.ecran === ecran) {
+      for (; i < reprise.depart; i++) { if (o.etapes[i].apres) o.etapes[i].apres(null); }
+      statuts = reprise.statuts.slice(0, reprise.depart);
+    }
+    reprise = null;
+
     function etape() { return o.etapes[i]; }
+
+    function boutonPas(texte, action) {
+      var b = el("button", { type: "button", class: "bouton bouton-secondaire bouton-petit", text: texte });
+      b.addEventListener("click", action);
+      return b;
+    }
+
+    /* Passer la consigne : elle compte comme non réussie, la scène avance comme si c'était fait. */
+    function passer() {
+      if (attente) return;
+      indice(false);
+      statuts.push("passe");
+      if (etape().apres) etape().apres(null);
+      i += 1;
+      erreurs = 0;
+      if (i >= o.etapes.length) { o.fin(bilanExercice(statuts)); return; }
+      afficher("Consigne passée.");
+    }
+
+    function precedente() {
+      if (attente || i === 0) return;
+      reprise = { ecran: ecran, depart: i - 1, statuts: statuts };
+      CONSTRUCTEURS[ecran]();
+    }
 
     function cibleDe(t) {
       var e = etape();
@@ -127,6 +198,11 @@
       o.panneau.appendChild(el("p", { class: "n2-compteur", text: "Étape " + (i + 1) + " sur " + o.etapes.length }));
       o.panneau.appendChild(el("p", { class: "n2-texte", text: etape().texte }));
       o.panneau.appendChild(el("p", { class: "n2-message " + (classe || ""), role: "status", text: message || "" }));
+      if (attente) return;
+      var pas = el("div", { class: "n2-pas" });
+      if (i > 0) pas.appendChild(boutonPas("← Consigne précédente", precedente));
+      pas.appendChild(boutonPas("Passer cette consigne →", passer));
+      o.panneau.appendChild(pas);
     }
 
     function indice(actif) {
@@ -146,6 +222,7 @@
       if (e.apres) e.apres(cible);
       afficher("✓ " + (e.explication || "Bravo !"), "ok");
       setTimeout(function () {
+        if (!o.scene.isConnected) return; // écran reconstruit entre-temps
         i += 1;
         erreurs = 0;
         attente = false;
@@ -1598,7 +1675,8 @@
     init: function (fournisseur) { api = fournisseur; },
     /* Construit l'écran à chaque affichage : on repart de zéro (le suivi des étapes est dans app.js). */
     afficher: function (ecran) {
-      if (CONSTRUCTEURS[ecran]) CONSTRUCTEURS[ecran]();
+      reprise = null;
+      if (CONSTRUCTEURS[ecran]) { CONSTRUCTEURS[ecran](); navigationEcrans(ecran); }
     },
     /* Nouvelle personne au poste : on oublie les résultats de la précédente. */
     reinitialiser: function () { resultats = {}; },
