@@ -635,12 +635,16 @@
     var av = avancement(etat.usager, niveau);
     var enCours = !av.termine && av.derniere && av.derniere.ecran !== "bienvenue";
     etat.reprise = enCours ? av.derniere.ecran : null;
+    // Atelier du jour terminé : on peut enchaîner avec le suivant, s'il est construit.
+    var suivant = av.termine && NIVEAUX_DISPONIBLES.indexOf(niveau + 1) >= 0 ? niveau + 1 : null;
+    etat.suivant = suivant;
 
     var texte = $("#texte-bienvenue");
     if (av.termine && !PROCHAINS[niveau]) {
       texte.innerHTML = "Bon retour ! Vous avez terminé les 4 ateliers du cycle.<br>Bravo pour tout ce chemin !";
     } else if (av.termine) {
       texte.innerHTML = "Bon retour ! Vous avez terminé l'atelier " + niveau + ".<br>Prochain atelier : " + PROCHAINS[niveau] + ".";
+      if (suivant) texte.innerHTML += "<br>Vous pouvez le commencer maintenant.";
     } else if (enCours) {
       texte.innerHTML = "Bon retour ! Vous aviez commencé l'atelier " + niveau + ".<br>On reprend où vous en étiez ?";
     } else if (niveau === 1) {
@@ -665,26 +669,34 @@
         badge.textContent = "✓ Terminé";
         badge.hidden = false;
       } else if (n === niveau + 1 && av.termine) {
-        badge.textContent = "Bientôt";
-        badge.classList.add("bientot");
+        badge.textContent = suivant ? "Prochain" : "Bientôt";
+        badge.classList.toggle("bientot", !suivant);
         badge.hidden = false;
       }
     });
 
     var reprise = $("#btn-reprendre");
     var commencer = $("#btn-commencer");
-    reprise.hidden = !enCours;
+    reprise.hidden = !enCours && !suivant;
     if (enCours) reprise.textContent = "Reprendre où j'en étais : " + libelleEcran(etat.reprise);
+    if (suivant) reprise.textContent = "Commencer l'atelier " + suivant + " : " + NIVEAUX[suivant].titre;
     commencer.textContent = av.termine ? "Refaire l'atelier " + niveau : enCours ? "Recommencer depuis le début" : "Commencer";
     commencer.classList.toggle("bouton-grand", !enCours && !av.termine);
     commencer.classList.toggle("bouton-secondaire", enCours || av.termine);
   }
 
-  function reprendre() { if (etat.reprise) aller(etat.reprise); }
+  // Bouton principal : reprendre l'atelier commencé, ou passer à l'atelier suivant quand celui du
+  // jour est terminé.
+  function reprendre() {
+    if (etat.suivant) { etat.niveau = etat.suivant; commencerAtelier(); return; }
+    if (etat.reprise) aller(etat.reprise);
+  }
 
   // « Commencer », « Recommencer depuis le début » ou « Refaire l'atelier » : on repart à zéro,
   // au premier écran de l'atelier du jour.
-  $("#btn-commencer").addEventListener("click", function () {
+  $("#btn-commencer").addEventListener("click", function () { commencerAtelier(); });
+
+  function commencerAtelier() {
     etat.essais = 0;
     etat.premierOk = {};
     etat.phaseLimbo = "souris";
@@ -692,7 +704,7 @@
     reinitialiserFormulaire();
     if (window.CycleN2) window.CycleN2.reinitialiser();
     aller(NIVEAUX[etat.niveau || 1].etapes[1].ecran);
-  });
+  }
 
   /* ---------- Écran souris : la zone s'allume ---------- */
   var minuteurs = {};
