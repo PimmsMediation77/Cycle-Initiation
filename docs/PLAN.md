@@ -169,7 +169,8 @@ Aucun site d'exercices externe propre à ce niveau dans le catalogue du
 portail : tout se fait dans des fausses fenêtres simulées dans l'app (aucun
 risque d'abîmer un vrai dossier). L'usager sait maintenant taper.
 
-Écrans du niveau 2 (proposition du 10 décembre 2026, temps indicatifs) :
+Écrans du niveau 2 (10 décembre 2026, temps indicatifs ; **maquette
+construite** dans `app/niveau2.js`, à tester en atelier) :
 
 Partie A, le bureau et internet (environ 25 min)
 1. **Bienvenue niveau 2** (2 min) : rappel du cycle, niveau 1 coché,
@@ -322,3 +323,10 @@ Décidé le 9 décembre 2026 :
   Windows, 3 Mails, 4 Sécurité ;
 - on commence par le niveau 1, d'abord sous forme de maquette sans serveur
   testée en atelier.
+- niveau 2 construit en maquette le 10 décembre 2026 (`app/niveau2.js`,
+  chargé avant `app/app.js`) : l'atelier du jour se déduit des étapes déjà
+  faites (niveau 1 terminé → niveau 2) ; le CoNum peut changer d'atelier
+  depuis son menu. Étapes envoyées : `n2-<écran>` à chaque écran,
+  `n2-<écran>-resultat` à la fin d'un exercice, `n2-missions-resultat`, puis
+  `n2-bilan` (petit contrôle, missions, exercices). L'écran Résultats du
+  CoNum a un tableau « Atelier 2 ».
