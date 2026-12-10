@@ -572,7 +572,6 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
 .mission-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .n2-consigne .actions { margin-top: 10px; }
 
-.lien-vocabulaire { display: inline-block; margin-top: 8px; }
 
 @media (max-width: 760px) {
   .bibliotheque, .types-fichiers { grid-template-columns: 1fr; }

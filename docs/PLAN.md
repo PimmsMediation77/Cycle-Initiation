@@ -21,7 +21,7 @@ Outil Stats, Ateliers Bureautique).
   pour mesurer l'évolution de chaque personne.
 - **Exercices** : surtout des simulations dans le navigateur (aucun risque
   d'abîmer un vrai dossier ou une vraie boîte mail), plus des liens vers
-  l'app vocabulaire et vers Pix.
+  Pix. L'app vocabulaire reste un accès séparé : pas de lien depuis le cycle.
 
 ## Sites d'exercices déjà utilisés
 
@@ -206,8 +206,7 @@ Partie B, l'explorateur (environ 30 min)
    guidage, mêlant navigateur et explorateur, notées comme au niveau 1
    (réussi du premier coup, réussi après une aide, non réussi).
 
-10. **Fin** : bravo, lien vers l'app vocabulaire (catégories Réseau et
-    Usages).
+10. **Fin** : bravo et annonce de l'atelier suivant.
 
 Laissé de côté (à l'oral si besoin, sans exercice) : l'ordinateur comparé au
 corps humain, les connectiques, le comparatif des navigateurs, les types de
