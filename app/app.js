@@ -1,7 +1,9 @@
 /* Cycle Initiation : niveau 1, relié à Outil Stats.
-   Le CoNum saisit sur le poste le code de la séance du jour (ouverte dans Outil Stats) :
-   le poste reçoit les prénoms du groupe. Les résultats sont gardés dans le navigateur
-   (localStorage) puis envoyés à Outil Stats ; sans réseau, ils attendent et repartent plus tard. */
+   Le fichier lanceur posé sur le bureau ouvre l'app avec le code du mois (?code=…) ; à défaut,
+   le CoNum saisit un code affiché dans Outil Stats. Le poste reçoit les prénoms des groupes et,
+   pour chaque usager, les étapes déjà reçues par Outil Stats : les postes sont en session privée,
+   la reprise vient donc du serveur. Les résultats attendent dans le navigateur (localStorage)
+   puis partent à Outil Stats ; l'app prévient avant de fermer s'il en reste à envoyer. */
 (function () {
   "use strict";
 
@@ -11,25 +13,57 @@
   var URL_API = "https://pimms-stats-api.onrender.com/api";
   var URL_REVEIL_SERVEUR = URL_API + "/health";
   var CLE_RESULTATS = "cycle-initiation.resultats";
-  /* Copie locale du suivi de chaque usager (il revient sur la même machine) : reprise où il
-     s'était arrêté, même sans réseau. Clé : identifiant de l'usager dans Outil Stats. */
+  /* Copie locale du suivi de chaque usager, pour la journée : en session privée, elle disparaît
+     à la fermeture du navigateur. Les étapes reçues par Outil Stats la complètent (reprise).
+     Clé : identifiant de l'usager dans Outil Stats. */
   var CLE_DOSSIERS = "cycle-initiation.dossiers";
-  /* Séance ouverte sur ce poste : jeton, niveau, expiration, prénoms du groupe. */
+  /* Code ouvert sur ce poste : jeton, mode (mois ou séance), expiration, groupes et prénoms. */
   var CLE_SEANCE = "cycle-initiation.seance";
   /* Résultats en attente d'envoi à Outil Stats, chacun avec le jeton de sa séance. */
   var CLE_FILE = "cycle-initiation.a-envoyer";
   /* Résultats qu'Outil Stats a refusés (code fermé, usager retiré) : gardés pour mémoire. */
   var CLE_REFUSES = "cycle-initiation.refuses";
 
-  /* Étapes du niveau 1, dans l'ordre. */
-  var ETAPES_N1 = [
-    { id: "bienvenue", libelle: "Bienvenue" },
-    { id: "souris", libelle: "La souris" },
-    { id: "limbo-souris", libelle: "Exercices de la souris" },
-    { id: "clavier", libelle: "Le clavier" },
-    { id: "limbo-clavier", libelle: "Exercices du clavier" },
-    { id: "formulaire", libelle: "Mon point de départ" }
-  ];
+  /* Résultats du niveau 2 (bilan de fin), copie locale comme pour le niveau 1. */
+  var CLE_RESULTATS_N2 = "cycle-initiation.resultats-n2";
+
+  /* Étapes de chaque niveau, dans l'ordre. L'identifiant part à Outil Stats sous la forme
+     « nN-identifiant » ; l'accueil (« bienvenue ») est commun aux niveaux. `fin` : étape envoyée
+     quand le niveau est terminé ; `ecranFin` : écran « Bravo ». */
+  var NIVEAUX = {
+    1: {
+      titre: "la souris et le clavier",
+      fin: "point-de-depart",
+      ecranFin: "fin",
+      etapes: [
+        { id: "bienvenue", ecran: "bienvenue", libelle: "Bienvenue" },
+        { id: "souris", ecran: "souris", libelle: "La souris" },
+        { id: "limbo-souris", ecran: "limbo-souris", libelle: "Exercices de la souris" },
+        { id: "clavier", ecran: "clavier", libelle: "Le clavier" },
+        { id: "limbo-clavier", ecran: "limbo-clavier", libelle: "Exercices du clavier" },
+        { id: "formulaire", ecran: "formulaire", libelle: "Mon point de départ" }
+      ]
+    },
+    2: {
+      titre: "internet et les dossiers",
+      fin: "bilan",
+      ecranFin: "n2-fin",
+      etapes: [
+        { id: "bienvenue", ecran: "bienvenue", libelle: "Bienvenue" },
+        { id: "bureau", ecran: "n2-bureau", libelle: "Le bureau" },
+        { id: "internet", ecran: "n2-internet", libelle: "Internet, une bibliothèque" },
+        { id: "navigateur", ecran: "n2-navigateur", libelle: "La fenêtre du navigateur" },
+        { id: "recherche", ecran: "n2-recherche", libelle: "Faire une recherche" },
+        { id: "fichiers", ecran: "n2-fichiers", libelle: "Fichier, dossier, application" },
+        { id: "explorateur", ecran: "n2-explorateur", libelle: "L'explorateur" },
+        { id: "missions", ecran: "n2-missions", libelle: "Ranger ses fichiers" },
+        { id: "controle", ecran: "n2-controle", libelle: "Petit contrôle" }
+      ]
+    }
+  };
+  /* Niveaux construits dans l'app (les niveaux 3 et 4 viendront ensuite). */
+  var NIVEAUX_DISPONIBLES = [1, 2];
+  var PROCHAINS = { 1: "internet et les dossiers", 2: "les mails", 3: "la sécurité" };
 
   var CAPACITES = [
     "Utiliser la souris : cliquer, double-cliquer",
@@ -96,7 +130,13 @@
 
   function dossierDe(usager) {
     var d = lireDossiers()[cleDossier(usager)];
-    return d || { usagerId: usager.id, prenom: usager.prenom, creeLe: new Date().toISOString(), niveaux: { "1": { etapes: {} } } };
+    return d || { usagerId: usager.id, prenom: usager.prenom, creeLe: new Date().toISOString(), niveaux: {} };
+  }
+
+  /* Partie du dossier propre à un niveau (créée au besoin). */
+  function niveauDuDossier(dossier, n) {
+    if (!dossier.niveaux[n]) dossier.niveaux[n] = { etapes: {} };
+    return dossier.niveaux[n];
   }
 
   function enregistrerDossier(dossier) {
@@ -106,46 +146,96 @@
     ecrire(CLE_DOSSIERS, tous);
   }
 
-  function noterEtape(idEtape) {
-    if (!etat.usager) return;
-    var d = dossierDe(etat.usager);
-    var n1 = d.niveaux["1"];
-    if (!n1.etapes[idEtape]) {
-      n1.etapes[idEtape] = new Date().toISOString();
-      // Première fois que l'usager atteint cette étape : Outil Stats en garde trace.
-      mettreEnFile("n1-" + idEtape, { statut: "atteinte" });
+  /* Étapes déjà reçues par Outil Stats pour cet usager (« n1-souris »…). */
+  function etapesServeur(usager) {
+    return usager && Array.isArray(usager.etapes) ? usager.etapes : [];
+  }
+
+  /* Niveau d'un écran de parcours (hors accueil commun et écrans « Bravo ») ; null sinon. */
+  function niveauDeLEcran(ecran) {
+    if (ecran === "bienvenue") return null;
+    for (var n in NIVEAUX) {
+      if (NIVEAUX[n].etapes.some(function (e) { return e.ecran === ecran; })) return Number(n);
     }
-    // Étape la plus avancée atteinte (sert à la reprise).
-    ETAPES_N1.forEach(function (e) { if (n1.etapes[e.id]) n1.derniereEtape = e.id; });
+    return null;
+  }
+
+  /* Étape correspondant à un écran : l'accueil compte pour le niveau du jour. */
+  function etapeDeLEcran(ecran) {
+    var n = ecran === "bienvenue" ? etat.niveau : niveauDeLEcran(ecran);
+    if (!n || !NIVEAUX[n]) return null;
+    var e = NIVEAUX[n].etapes.filter(function (x) { return x.ecran === ecran; })[0];
+    return e ? { niveau: n, id: e.id } : null;
+  }
+
+  function noterEtape(ecran) {
+    if (!etat.usager) return;
+    var e = etapeDeLEcran(ecran);
+    if (!e) return;
+    var d = dossierDe(etat.usager);
+    var niv = niveauDuDossier(d, e.niveau);
+    if (!niv.etapes[e.id]) {
+      niv.etapes[e.id] = new Date().toISOString();
+      // Première fois que l'usager atteint cette étape : Outil Stats en garde trace
+      // (sauf s'il l'a déjà reçue un autre jour).
+      var nom = "n" + e.niveau + "-" + e.id;
+      if (etapesServeur(etat.usager).indexOf(nom) < 0) mettreEnFile(nom, { statut: "atteinte" });
+    }
     enregistrerDossier(d);
   }
 
-  function avancementN1(usager) {
+  /* Avancement à un niveau : copie locale de la journée et étapes reçues par Outil Stats. */
+  function avancement(usager, n) {
     var d = lireDossiers()[cleDossier(usager)];
-    if (!d) return { faites: 0, termine: false, derniere: null };
-    var n1 = d.niveaux["1"];
+    var niv = d && d.niveaux && d.niveaux[n] ? d.niveaux[n] : { etapes: {} };
+    var serveur = etapesServeur(usager);
+    var faites = NIVEAUX[n].etapes.filter(function (e) {
+      return niv.etapes[e.id] || serveur.indexOf("n" + n + "-" + e.id) >= 0;
+    });
     return {
-      faites: ETAPES_N1.filter(function (e) { return n1.etapes[e.id]; }).length,
-      termine: !!n1.termineLe,
-      derniere: n1.derniereEtape || null
+      faites: faites.length,
+      total: NIVEAUX[n].etapes.length,
+      termine: !!niv.termineLe || serveur.indexOf("n" + n + "-" + NIVEAUX[n].fin) >= 0,
+      // Étape la plus avancée atteinte (sert à la reprise).
+      derniere: faites.length ? faites[faites.length - 1] : null
     };
   }
 
+  /* Atelier du jour : celui imposé par un code d'un jour, sinon le premier niveau pas terminé
+     (le CoNum peut le changer depuis son menu). */
+  function niveauDuJour(usager) {
+    var s = seanceDuPoste();
+    if (s && s.niveau && NIVEAUX_DISPONIBLES.indexOf(s.niveau) >= 0) return s.niveau;
+    for (var i = 0; i < NIVEAUX_DISPONIBLES.length; i++) {
+      if (!avancement(usager, NIVEAUX_DISPONIBLES[i]).termine) return NIVEAUX_DISPONIBLES[i];
+    }
+    return NIVEAUX_DISPONIBLES[NIVEAUX_DISPONIBLES.length - 1];
+  }
+
   /* ---------- Routes ----------
-     Espace CoNum : #/conum/...  ·  Parcours usager : #/niveau-1/...
+     Espace CoNum : #/conum/...  ·  Parcours usager : #/accueil, #/niveau-1/..., #/niveau-2/...
      La personne au poste est gardée pour l'onglet (sessionStorage) : un rechargement
      reste sur le même écran ; fermer l'onglet oblige à rechoisir la personne. */
   var ROUTES = {
     choix: "#/conum/qui-est-au-poste",
     preparation: "#/conum/liste-du-groupe",
     resultats: "#/conum/resultats",
-    bienvenue: "#/niveau-1",
+    bienvenue: "#/accueil",
     souris: "#/niveau-1/souris",
     "limbo-souris": "#/niveau-1/exercices-souris",
     clavier: "#/niveau-1/clavier",
     "limbo-clavier": "#/niveau-1/exercices-clavier",
     formulaire: "#/niveau-1/point-de-depart",
-    fin: "#/niveau-1/bravo"
+    fin: "#/niveau-1/bravo",
+    "n2-bureau": "#/niveau-2/bureau",
+    "n2-internet": "#/niveau-2/internet",
+    "n2-navigateur": "#/niveau-2/navigateur",
+    "n2-recherche": "#/niveau-2/recherche",
+    "n2-fichiers": "#/niveau-2/fichiers",
+    "n2-explorateur": "#/niveau-2/explorateur",
+    "n2-missions": "#/niveau-2/missions",
+    "n2-controle": "#/niveau-2/controle",
+    "n2-fin": "#/niveau-2/bravo"
   };
   var ECRANS_CONUM = ["choix", "preparation", "resultats"];
   var CLE_SESSION = "cycle-initiation.session";
@@ -186,7 +276,11 @@
       etat.ecranUsager = nom;
       if (limbo) etat.phaseLimbo = nom === "limbo-clavier" ? "clavier" : "souris";
       if (nom === "clavier") etat.phaseLimbo = "clavier";
-      if (nom !== "fin") noterEtape(nom);
+      // Un écran de niveau (reprise, retour du CoNum) fixe l'atelier du jour.
+      var niveauEcran = niveauDeLEcran(nom);
+      if (niveauEcran) etat.niveau = niveauEcran;
+      if (nom === "n2-fin") etat.niveau = 2;
+      noterEtape(nom);
     }
     $$(".ecran").forEach(function (el) {
       el.classList.toggle("actif", el.getAttribute("data-ecran") === nom);
@@ -208,6 +302,7 @@
     if (nom === "preparation") construireEcranCode();
     if (nom === "bienvenue") construireBienvenue();
     if (nom === "formulaire") $("#champ-prenom").focus();
+    if (/^n2-/.test(nom) && window.CycleN2) window.CycleN2.afficher(nom);
     window.scrollTo(0, 0);
   }
 
@@ -244,24 +339,47 @@
     var texte = $("#texte-seance");
     var surFormulaire = etat.prenom && etat.ecranUsager === "formulaire";
     if (etat.prenom) {
-      texte.innerHTML = "Au poste : <strong>" + echapper(etat.prenom) + "</strong> · écran « " +
-        echapper(libelleEtape(etat.ecranUsager === "fin" ? "fin" : etat.ecranUsager || "bienvenue")) + " ».";
+      texte.innerHTML = "Au poste : <strong>" + echapper(etat.prenom) + "</strong> · atelier " + etat.niveau +
+        " · écran « " + echapper(libelleEcran(etat.ecranUsager || "bienvenue")) + " ».";
     } else {
       texte.textContent = "Personne n'est au poste pour l'instant.";
     }
+    // Atelier du jour : le CoNum peut le changer pour la personne au poste.
+    $("#conum-niveaux").hidden = !etat.prenom;
+    $$(".conum-niveau").forEach(function (b) {
+      b.classList.toggle("actif", Number(b.getAttribute("data-niveau")) === etat.niveau);
+    });
     // Formulaire bloqué : le CoNum peut le terminer avec ce qui est rempli.
     $("#btn-terminer-quand-meme").hidden = !(surFormulaire && etat.essais >= 1);
     majTexteEnvoi();
   }
 
+  $$(".conum-niveau").forEach(function (b) {
+    b.addEventListener("click", function () {
+      etat.niveau = Number(b.getAttribute("data-niveau"));
+      fermerMenuConum();
+      aller("bienvenue");
+    });
+  });
+
   /* ---------- Code de séance et choix du prénom ---------- */
+  /* « groupe « Mardi matin », niveau 1, jusqu'à 23:59 » ou « code du mois : 2 groupes, jusqu'au 31/12 ». */
+  function descriptionSeance(s) {
+    if (s.mode === "mois") {
+      var n = s.groupes.length;
+      var fin = new Date(new Date(s.expire_at).getTime() - 1);
+      return "code du mois : " + (n === 1 ? "groupe « " + s.groupes[0].libelle + " »" : n + " groupes") +
+        ", jusqu'au " + fin.toLocaleDateString("fr-FR");
+    }
+    return "groupe « " + s.groupe + " », niveau " + s.niveau + ", jusqu'à " + heureLisible(s.expire_at);
+  }
+
   function construireEcranCode() {
     var s = seanceDuPoste();
     var texte = $("#texte-seance-poste");
     texte.textContent = s
-      ? "Séance ouverte : groupe « " + s.groupe + " », niveau " + s.niveau + ", jusqu'à " + heureLisible(s.expire_at) +
-        ". Pour une autre séance, saisissez son code."
-      : "Saisissez le code affiché dans Outil Stats, rubrique « Cycle d'initiation ».";
+      ? "Poste ouvert (" + descriptionSeance(s) + "). Pour un autre code, saisissez-le ci-dessous."
+      : "Ouvrez le fichier lanceur posé sur le bureau, ou saisissez le code affiché dans Outil Stats, rubrique « Cycle d'initiation ».";
     if (ouvertureEnCours) return; // message « Connexion… » en cours : on le laisse
     var msg = $("#message-code");
     msg.className = "message";
@@ -298,8 +416,9 @@
           return;
         }
         ecrire(CLE_SEANCE, rep.corps);
-        // Une autre séance (autre groupe) : la personne de l'onglet n'est plus valable.
+        // Un autre code (autres groupes) : la personne et le groupe de l'onglet ne sont plus valables.
         oublierPersonne();
+        choisirGroupe(null);
         aller("choix");
       })
       .catch(function () {
@@ -309,29 +428,87 @@
       .then(function () { bouton.disabled = false; ouvertureEnCours = false; });
   }
 
+  /* Groupe choisi dans cet onglet (code du mois avec plusieurs groupes). */
+  var CLE_GROUPE = "cycle-initiation.groupe";
+
+  function choisirGroupe(id) {
+    try {
+      if (id === null) sessionStorage.removeItem(CLE_GROUPE);
+      else sessionStorage.setItem(CLE_GROUPE, String(id));
+    } catch (e) { /* ignoré */ }
+  }
+
+  /* Groupe affiché : le seul, ou celui choisi dans l'onglet ; null s'il faut d'abord choisir. */
+  function groupeCourant(s) {
+    if (s.groupes.length === 1) return s.groupes[0];
+    var id = null;
+    try { id = sessionStorage.getItem(CLE_GROUPE); } catch (e) { /* ignoré */ }
+    for (var i = 0; i < s.groupes.length; i++) if (String(s.groupes[i].id) === id) return s.groupes[i];
+    return null;
+  }
+
   function construireChoix() {
     var grille = $("#grille-prenoms");
     var s = seanceDuPoste();
     grille.innerHTML = "";
     if (!s) { aller("preparation", true); return; }
-    if (!s.usagers.length) {
+    var groupe = groupeCourant(s);
+    $("#btn-changer-groupe").hidden = !groupe || s.groupes.length < 2;
+    if (!s.groupes.length) {
+      $("#titre-choix").textContent = "Qui est devant ce poste ?";
+      grille.innerHTML = "<p>Aucun groupe avec des usagers. Ajoutez les prénoms dans Outil Stats, puis revenez ici.</p>";
+      relireSeance();
+      return;
+    }
+    if (!groupe) {
+      $("#titre-choix").textContent = "Quel est votre groupe ?";
+      s.groupes.forEach(function (g) {
+        var b = document.createElement("button");
+        b.className = "bouton";
+        b.appendChild(document.createTextNode(g.libelle));
+        var info = document.createElement("small");
+        info.className = "avancement";
+        info.textContent = g.usagers.length + " personne" + (g.usagers.length > 1 ? "s" : "");
+        b.appendChild(info);
+        b.addEventListener("click", function () { choisirGroupe(g.id); construireChoix(); });
+        grille.appendChild(b);
+      });
+      relireSeance();
+      return;
+    }
+    $("#titre-choix").textContent = "Qui est devant ce poste ?";
+    if (!groupe.usagers.length) {
       grille.innerHTML = "<p>Aucun usager dans ce groupe. Ajoutez les prénoms dans Outil Stats, puis revenez ici.</p>";
     }
-    s.usagers.forEach(function (u) {
-      var av = avancementN1(u);
+    groupe.usagers.forEach(function (u) {
+      var n = niveauDuJour(u);
+      var av = avancement(u, n);
       var b = document.createElement("button");
       b.className = "bouton" + (av.termine ? " fait" : "");
       b.appendChild(document.createTextNode(u.prenom));
       var info = document.createElement("small");
       info.className = "avancement";
-      info.textContent = av.termine ? "✓ Niveau 1 terminé"
-        : av.faites ? "Niveau 1 : " + av.faites + " étape" + (av.faites > 1 ? "s" : "") + " sur " + ETAPES_N1.length
+      info.textContent = av.termine ? "✓ Atelier " + n + " terminé"
+        : av.faites ? "Atelier " + n + " : " + av.faites + " étape" + (av.faites > 1 ? "s" : "") + " sur " + av.total
+        : n > 1 ? "Atelier " + n + " à commencer"
         : "Pas encore commencé";
       b.appendChild(info);
       b.addEventListener("click", function () { demarrer(u); });
       grille.appendChild(b);
     });
     relireSeance();
+  }
+
+  $("#btn-changer-groupe").addEventListener("click", function () {
+    choisirGroupe(null);
+    construireChoix();
+  });
+
+  /* Empreinte de ce qui s'affiche au choix : groupes, prénoms et avancement reçu. */
+  function empreinteChoix(s) {
+    return JSON.stringify((s.groupes || []).map(function (g) {
+      return [g.id, g.usagers.map(function (u) { return [u.id, (u.etapes || []).length]; })];
+    }));
   }
 
   /* Prénoms à jour (un usager ajouté en cours de séance), sans bloquer l'écran. */
@@ -346,17 +523,19 @@
         return;
       }
       if (!rep.ok) return;
-      var avant = s.usagers.map(function (u) { return u.id; }).join(",");
       ecrire(CLE_SEANCE, rep.corps);
-      var apres = rep.corps.usagers.map(function (u) { return u.id; }).join(",");
-      if (avant !== apres && etat.ecran === "choix") construireChoix();
+      var nouvelle = seanceDuPoste();
+      if (nouvelle && empreinteChoix(s) !== empreinteChoix(nouvelle) && etat.ecran === "choix") construireChoix();
     }).catch(function () { /* hors ligne : la liste gardée suffit */ });
   }
 
-  function libelleEtape(id) {
-    if (id === "fin") return "Bravo";
-    for (var i = 0; i < ETAPES_N1.length; i++) if (ETAPES_N1[i].id === id) return ETAPES_N1[i].libelle;
-    return id;
+  function libelleEcran(ecran) {
+    if (ecran === "fin" || ecran === "n2-fin") return "Bravo";
+    for (var n in NIVEAUX) {
+      var e = NIVEAUX[n].etapes.filter(function (x) { return x.ecran === ecran; })[0];
+      if (e) return e.libelle;
+    }
+    return ecran;
   }
 
   /* Prépare l'app pour une personne (choix du CoNum ou rechargement de l'onglet). */
@@ -364,6 +543,8 @@
     var prenom = usager.prenom;
     etat.usager = usager;
     etat.prenom = prenom;
+    etat.niveau = niveauDuJour(usager);
+    if (window.CycleN2) window.CycleN2.reinitialiser();
     etat.phaseLimbo = "souris";
     etat.ecranUsager = null;
     etat.essais = 0;
@@ -388,30 +569,38 @@
 
   /* ---------- Bienvenue : tient compte de l'avancement ---------- */
   function construireBienvenue() {
-    var av = avancementN1(etat.usager);
-    var enCours = !av.termine && av.derniere && av.derniere !== "bienvenue";
-    etat.reprise = enCours ? av.derniere : null;
+    var niveau = etat.niveau || 1;
+    var av = avancement(etat.usager, niveau);
+    var enCours = !av.termine && av.derniere && av.derniere.ecran !== "bienvenue";
+    etat.reprise = enCours ? av.derniere.ecran : null;
 
     var texte = $("#texte-bienvenue");
     if (av.termine) {
-      texte.innerHTML = "Bon retour ! Vous avez terminé l'atelier 1.<br>Prochain atelier : internet et les dossiers.";
+      texte.innerHTML = "Bon retour ! Vous avez terminé l'atelier " + niveau + ".<br>Prochain atelier : " + PROCHAINS[niveau] + ".";
     } else if (enCours) {
-      texte.innerHTML = "Bon retour ! Vous aviez commencé l'atelier 1.<br>On reprend où vous en étiez ?";
-    } else {
+      texte.innerHTML = "Bon retour ! Vous aviez commencé l'atelier " + niveau + ".<br>On reprend où vous en étiez ?";
+    } else if (niveau === 1) {
       texte.innerHTML = "Bienvenue au cycle d'initiation.<br>En 4 ateliers, vous allez apprendre à utiliser un ordinateur, pas à pas.";
+    } else {
+      texte.innerHTML = "Aujourd'hui, atelier " + niveau + " : " + NIVEAUX[niveau].titre + ".";
     }
 
     $$(".cycle-etape").forEach(function (li) {
-      var n = li.getAttribute("data-niveau");
+      var n = Number(li.getAttribute("data-niveau"));
       var badge = li.querySelector(".badge");
       li.classList.remove("aujourdhui", "termine");
       badge.classList.remove("bientot");
       badge.hidden = true;
-      if (n === "1") {
-        if (av.termine) { li.classList.add("termine"); badge.textContent = "✓ Terminé"; }
+      var termine = NIVEAUX[n] ? avancement(etat.usager, n).termine : false;
+      if (n === niveau) {
+        if (termine) { li.classList.add("termine"); badge.textContent = "✓ Terminé"; }
         else { li.classList.add("aujourdhui"); badge.textContent = enCours ? "En cours" : "Aujourd'hui"; }
         badge.hidden = false;
-      } else if (n === "2" && av.termine) {
+      } else if (termine) {
+        li.classList.add("termine");
+        badge.textContent = "✓ Terminé";
+        badge.hidden = false;
+      } else if (n === niveau + 1 && av.termine) {
         badge.textContent = "Bientôt";
         badge.classList.add("bientot");
         badge.hidden = false;
@@ -421,22 +610,24 @@
     var reprise = $("#btn-reprendre");
     var commencer = $("#btn-commencer");
     reprise.hidden = !enCours;
-    if (enCours) reprise.textContent = "Reprendre où j'en étais : " + libelleEtape(etat.reprise);
-    commencer.textContent = av.termine ? "Refaire l'atelier 1" : enCours ? "Recommencer depuis le début" : "Commencer";
+    if (enCours) reprise.textContent = "Reprendre où j'en étais : " + libelleEcran(etat.reprise);
+    commencer.textContent = av.termine ? "Refaire l'atelier " + niveau : enCours ? "Recommencer depuis le début" : "Commencer";
     commencer.classList.toggle("bouton-grand", !enCours && !av.termine);
     commencer.classList.toggle("bouton-secondaire", enCours || av.termine);
   }
 
   function reprendre() { if (etat.reprise) aller(etat.reprise); }
 
-  // « Commencer », « Recommencer depuis le début » ou « Refaire l'atelier 1 » : on repart à zéro
-  // (la navigation vers la souris est faite par data-aller).
+  // « Commencer », « Recommencer depuis le début » ou « Refaire l'atelier » : on repart à zéro,
+  // au premier écran de l'atelier du jour.
   $("#btn-commencer").addEventListener("click", function () {
     etat.essais = 0;
     etat.premierOk = {};
     etat.phaseLimbo = "souris";
     viderLimbo();
     reinitialiserFormulaire();
+    if (window.CycleN2) window.CycleN2.reinitialiser();
+    aller(NIVEAUX[etat.niveau || 1].etapes[1].ecran);
   });
 
   /* ---------- Écran souris : la zone s'allume ---------- */
@@ -619,8 +810,9 @@
     ecrire(CLE_RESULTATS, resultats);
     // Copie dans le dossier local de l'usager, et envoi à Outil Stats.
     var d = dossierDe(etat.usager);
-    d.niveaux["1"].resultat = resultat;
-    d.niveaux["1"].termineLe = resultat.date;
+    var n1 = niveauDuDossier(d, 1);
+    n1.resultat = resultat;
+    n1.termineLe = resultat.date;
     enregistrerDossier(d);
     mettreEnFile("n1-point-de-depart", {
       statut: "fait",
@@ -652,7 +844,55 @@
     catch (e) { return iso; }
   }
 
+  /* ---------- Fin du niveau 2 (appelée par niveau2.js) ---------- */
+  function terminerNiveau2(bilan) {
+    var date = new Date().toISOString();
+    var d = dossierDe(etat.usager);
+    var n2 = niveauDuDossier(d, 2);
+    n2.resultat = bilan;
+    n2.termineLe = date;
+    enregistrerDossier(d);
+    var liste = lire(CLE_RESULTATS_N2, []);
+    liste.push({ prenom: etat.prenom, date: date, bilan: bilan });
+    ecrire(CLE_RESULTATS_N2, liste);
+    mettreEnFile("n2-" + NIVEAUX[2].fin, bilan);
+    aller("n2-fin", true);
+  }
+
+  var LIBELLES_CONTROLE_N2 = {
+    retour: "Page précédente", favori: "Favori", dossier: "Créer un dossier", ranger: "Ranger un fichier"
+  };
+  var LIBELLES_MISSIONS_N2 = {
+    creer: "Créer", ranger: "Ranger", renommer: "Renommer", corbeille: "Corbeille",
+    selection: "Sélection (bonus)", affichage: "Affichage (bonus)", epingler: "Épingler (bonus)"
+  };
+
+  function cellulesStatuts(statuts, libelles) {
+    return Object.keys(libelles).filter(function (k) { return statuts && statuts[k]; }).map(function (k) {
+      return '<span class="statut-' + statuts[k] + '">' + echapper(libelles[k]) + " : " + echapper(LIBELLES_STATUT[statuts[k]]) + "</span>";
+    }).join("<br>");
+  }
+
+  function construireResultatsN2() {
+    var liste = lire(CLE_RESULTATS_N2, []);
+    var zone = $("#tableau-resultats-n2");
+    if (!liste.length) { zone.innerHTML = "<p>Aucun résultat pour l'instant.</p>"; return; }
+    var html = '<table class="tableau"><thead><tr><th>Prénom</th><th>Date</th><th>Petit contrôle</th><th>Missions</th><th>Exercices (du premier coup)</th></tr></thead><tbody>';
+    liste.forEach(function (r) {
+      var b = r.bilan || {};
+      var exercices = Object.keys(b.exercices || {}).map(function (k) {
+        var e = b.exercices[k];
+        return echapper(k) + " : " + e.reussis + "/" + e.total;
+      }).join("<br>");
+      html += "<tr><td>" + echapper(r.prenom) + "</td><td>" + echapper(dateLisible(r.date)) + "</td>" +
+        "<td><strong>" + b.reussis + "/" + b.total + "</strong><br>" + cellulesStatuts(b.controle, LIBELLES_CONTROLE_N2) + "</td>" +
+        "<td>" + cellulesStatuts(b.missions, LIBELLES_MISSIONS_N2) + "</td><td>" + exercices + "</td></tr>";
+    });
+    zone.innerHTML = html + "</tbody></table>";
+  }
+
   function construireResultats() {
+    construireResultatsN2();
     var resultats = lire(CLE_RESULTATS, []);
     var zone = $("#tableau-resultats");
     if (!resultats.length) { zone.innerHTML = "<p>Aucun résultat pour l'instant.</p>"; return; }
@@ -711,11 +951,20 @@
 
   /* ---------- Liaison Outil Stats ---------- */
 
-  /* Séance de ce poste, tant qu'elle est ouverte (jusqu'à minuit le jour de la séance). */
+  /* Code ouvert sur ce poste, tant qu'il est valable (minuit pour un code d'un jour, fin du mois
+     pour le code du mois). Une réponse d'avant le code du mois n'a pas de groupes : un seul. */
   function seanceDuPoste() {
     var s = lire(CLE_SEANCE, null);
     if (!s || !s.jeton || !Array.isArray(s.usagers)) return null;
-    return new Date(s.expire_at).getTime() > Date.now() ? s : null;
+    if (new Date(s.expire_at).getTime() <= Date.now()) return null;
+    if (!Array.isArray(s.groupes)) s.groupes = [{ id: 0, libelle: s.groupe, usagers: s.usagers }];
+    return s;
+  }
+
+  /* Niveau d'une étape d'après son nom (« n1-souris » → 1). */
+  function niveauEtape(etape) {
+    var m = /^n([1-4])-/.exec(etape);
+    return m ? Number(m[1]) : undefined;
   }
 
   /* Appel à l'API ; résout { ok, statut, corps } ou rejette si le réseau ne répond pas. */
@@ -753,6 +1002,7 @@
       client_id: identifiantUnique(),
       jeton: s.jeton,
       usager_id: etat.usager.id,
+      niveau: niveauEtape(etape),
       etape: etape,
       donnees: donnees,
       fait_at: new Date().toISOString()
@@ -791,7 +1041,10 @@
     var jeton = file[0].jeton;
     var paquet = file.filter(function (r) { return r.jeton === jeton; }).slice(0, 200);
     var corps = paquet.map(function (r) {
-      return { client_id: r.client_id, usager_id: r.usager_id, etape: r.etape, donnees: r.donnees, fait_at: r.fait_at };
+      var envoi = { client_id: r.client_id, usager_id: r.usager_id, etape: r.etape, donnees: r.donnees, fait_at: r.fait_at };
+      var niveau = r.niveau || niveauEtape(r.etape);
+      if (niveau) envoi.niveau = niveau;
+      return envoi;
     });
     appelApi("POST", "/cycle/poste/resultats", jeton, { resultats: corps })
       .then(function (rep) {
@@ -823,7 +1076,7 @@
     var refuses = lire(CLE_REFUSES, []).length;
     var s = seanceDuPoste();
     var morceaux = [];
-    morceaux.push(s ? "Séance : " + s.groupe + ", niveau " + s.niveau + "." : "Aucune séance ouverte sur ce poste.");
+    morceaux.push(s ? "Poste ouvert : " + descriptionSeance(s) + "." : "Aucun code ouvert sur ce poste.");
     morceaux.push(attente ? attente + " résultat" + (attente > 1 ? "s" : "") + " en attente d'envoi." : "Tout est envoyé à Outil Stats.");
     if (refuses) morceaux.push(refuses + " refusé" + (refuses > 1 ? "s" : "") + " par Outil Stats (code fermé).");
     el.textContent = morceaux.join(" ");
@@ -831,7 +1084,17 @@
 
   window.addEventListener("online", function () { planifierEnvoi(500); });
 
+  /* Session privée : fermer le navigateur efface ce qui n'est pas encore parti.
+     Le navigateur demande alors confirmation (avec son propre message). */
+  window.addEventListener("beforeunload", function (e) {
+    if (!lire(CLE_FILE, []).length) return;
+    envoyer();
+    e.preventDefault();
+    e.returnValue = "";
+  });
+
   /* ---------- Démarrage ---------- */
+  if (window.CycleN2) window.CycleN2.init({ aller: aller, envoyer: mettreEnFile, terminer: terminerNiveau2 });
   reveillerServeur();
   construireCapacites();
   // Personne déjà au poste dans cet onglet (rechargement de la page) : on la garde.

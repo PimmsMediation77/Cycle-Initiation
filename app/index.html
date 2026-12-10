@@ -19,8 +19,13 @@
   <div class="conum-menu" id="conum-menu" hidden>
     <p class="conum-poste" id="texte-seance">Personne n'est au poste.</p>
     <button class="conum-item" data-aller="choix">👤 Qui est au poste ?</button>
-    <button class="conum-item" data-aller="preparation">🔑 Code de séance</button>
+    <button class="conum-item" data-aller="preparation">🔑 Code du poste</button>
     <button class="conum-item" data-aller="resultats">📊 Résultats</button>
+    <div class="conum-niveaux" id="conum-niveaux" hidden>
+      <span>Atelier du jour :</span>
+      <button class="conum-niveau" data-niveau="1">1</button>
+      <button class="conum-niveau" data-niveau="2">2</button>
+    </div>
     <button class="conum-item conum-alerte" id="btn-terminer-quand-meme" hidden>✔ Terminer son formulaire quand même</button>
     <p class="conum-envoi" id="texte-envoi"></p>
     <p class="conum-version">Version <span id="app-version">0.1.1</span></p>
@@ -30,18 +35,19 @@
 <!-- Écrans CoNum : retour à l'atelier en cours -->
 <button class="bouton bouton-secondaire bouton-petit retour-atelier" id="btn-retour-atelier" hidden>← Retour à l'atelier</button>
 
-<!-- ============ Code de séance (CoNum) ============
-     Le CoNum ouvre la séance du jour dans Outil Stats (rubrique Cycle d'initiation) et saisit
-     ici le code affiché. Le poste reçoit la liste des prénoms du groupe. -->
+<!-- ============ Code (CoNum) ============
+     D'habitude, le fichier lanceur posé sur le bureau ouvre l'app avec le code du mois
+     (?code=…) et cet écran ne fait que passer. Sinon, le CoNum saisit ici le code affiché dans
+     Outil Stats (code du mois ou code d'un jour). Le poste reçoit les prénoms des groupes. -->
 <section class="ecran ecran-conum" data-ecran="preparation">
   <div class="conteneur">
-    <h1>Code de séance</h1>
-    <p id="texte-seance-poste">Saisissez le code affiché dans Outil Stats, rubrique « Cycle d'initiation ».</p>
+    <h1>Ouvrir l'atelier sur ce poste</h1>
+    <p id="texte-seance-poste">Ouvrez le fichier lanceur posé sur le bureau, ou saisissez le code affiché dans Outil Stats, rubrique « Cycle d'initiation ».</p>
     <form id="form-code" class="form-code" novalidate>
-      <label for="champ-code">Code de séance</label>
+      <label for="champ-code">Code</label>
       <input type="text" id="champ-code" class="champ-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7P 2QX">
       <div class="actions">
-        <button class="bouton" type="submit" id="btn-ouvrir-seance">Ouvrir la séance</button>
+        <button class="bouton" type="submit" id="btn-ouvrir-seance">Ouvrir</button>
       </div>
       <div id="message-code" class="message" role="status" aria-live="polite"></div>
     </form>
@@ -51,12 +57,15 @@
 <!-- ============ Qui est au poste ? (CoNum) ============ -->
 <section class="ecran ecran-conum" data-ecran="choix">
   <div class="conteneur">
-    <h1>Qui est devant ce poste ?</h1>
+    <h1 id="titre-choix">Qui est devant ce poste ?</h1>
     <div id="grille-prenoms" class="grille-prenoms"></div>
+    <div class="actions">
+      <button class="bouton bouton-secondaire bouton-petit" id="btn-changer-groupe" hidden>← Changer de groupe</button>
+    </div>
   </div>
 </section>
 
-<!-- ============ 1. Bienvenue ============ -->
+<!-- ============ Bienvenue (commune aux niveaux : app.js l'adapte au niveau du jour) ============ -->
 <section class="ecran" data-ecran="bienvenue">
   <div class="conteneur centre">
     <img src="assets/logo-pimms77.png" alt="Pimms Médiation 77 Melun" class="logo">
@@ -90,7 +99,7 @@
     </ol>
     <div class="actions centre">
       <button class="bouton bouton-grand" id="btn-reprendre" hidden>Reprendre où j'en étais</button>
-      <button class="bouton bouton-grand" id="btn-commencer" data-aller="souris">Commencer</button>
+      <button class="bouton bouton-grand" id="btn-commencer">Commencer</button>
     </div>
   </div>
 </section>
@@ -299,12 +308,133 @@
   </div>
 </section>
 
+<!-- ================================================================
+     Niveau 2 : navigateur web et explorateur Windows (niveau2.js)
+     Chaque écran a une consigne (au-dessus) et une scène simulée.
+     ================================================================ -->
+
+<!-- ============ N2. Le bureau ============ -->
+<section class="ecran" data-ecran="n2-bureau">
+  <div class="conteneur large">
+    <h1>Le bureau</h1>
+    <div class="n2-exercice">
+      <div class="n2-consigne"></div>
+      <div class="n2-cadre"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ N2. Internet, c'est une bibliothèque ============ -->
+<section class="ecran" data-ecran="n2-internet">
+  <div class="conteneur large">
+    <h1>Internet, c'est une grande bibliothèque</h1>
+    <div class="bibliotheque">
+      <div><span class="symbole" aria-hidden="true">📚</span><strong>Un site</strong><span class="compare">= un livre de la bibliothèque. Exemple : ameli.fr</span></div>
+      <div><span class="symbole" aria-hidden="true">📄</span><strong>Une page web</strong><span class="compare">= une page du livre</span></div>
+      <div><span class="symbole" aria-hidden="true">🧑‍💼</span><strong>Un navigateur</strong><span class="compare">= la bibliothécaire qui vous donne le livre. Exemples : Edge, Chrome, Firefox</span></div>
+      <div><span class="symbole" aria-hidden="true">🔎</span><strong>Un moteur de recherche</strong><span class="compare">= pour trouver un livre sans connaître son titre. Exemple : Google</span></div>
+      <div><span class="symbole" aria-hidden="true">📶</span><strong>L'accès à internet</strong><span class="compare">= la porte de la bibliothèque : Wi-Fi, câble (Ethernet), données mobiles (4G, 5G)</span></div>
+      <div><span class="symbole" aria-hidden="true">📱</span><strong>Ordinateur ou téléphone</strong><span class="compare">= le même site, seul l'affichage change</span></div>
+    </div>
+    <div class="n2-exercice">
+      <div class="n2-consigne"></div>
+      <div class="n2-cadre"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ N2. La fenêtre du navigateur ============ -->
+<section class="ecran" data-ecran="n2-navigateur">
+  <div class="conteneur large">
+    <h1>La fenêtre du navigateur</h1>
+    <div class="n2-exercice">
+      <div class="n2-consigne"></div>
+      <div class="n2-cadre"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ N2. Faire une recherche ============ -->
+<section class="ecran" data-ecran="n2-recherche">
+  <div class="conteneur large">
+    <h1>Faire une recherche</h1>
+    <div class="n2-exercice">
+      <div class="n2-consigne"></div>
+      <div class="n2-cadre"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ N2. Fichier, dossier, application ============ -->
+<section class="ecran" data-ecran="n2-fichiers">
+  <div class="conteneur large">
+    <h1>Fichier, dossier, application</h1>
+    <div class="types-fichiers">
+      <div><span class="symbole" aria-hidden="true">📁</span><strong>Un dossier</strong><br>Il range des fichiers, comme une pochette.</div>
+      <div><span class="symbole" aria-hidden="true">📄</span><strong>Un fichier</strong><br>Il contient quelque chose : un texte, une photo, une vidéo, une musique. La fin du nom dit ce que c'est : .pdf, .jpg, .mp4…</div>
+      <div><span class="symbole" aria-hidden="true">🌐</span><strong>Une application</strong><br>Un outil qui fait une tâche, et qui ouvre les fichiers.</div>
+    </div>
+    <div class="n2-exercice">
+      <div class="n2-consigne"></div>
+      <div class="n2-cadre"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ N2. Se repérer dans l'explorateur ============ -->
+<section class="ecran" data-ecran="n2-explorateur">
+  <div class="conteneur large">
+    <h1>L'explorateur de fichiers</h1>
+    <div class="n2-exercice">
+      <div class="n2-consigne"></div>
+      <div class="n2-cadre"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ N2. Missions dans l'explorateur ============ -->
+<section class="ecran" data-ecran="n2-missions">
+  <div class="conteneur large">
+    <h1>Ranger ses fichiers</h1>
+    <p class="n2-intro">Faites les missions dans l'explorateur. C'est un exercice : rien ne peut être abîmé.</p>
+    <div class="n2-exercice">
+      <div class="n2-consigne"></div>
+      <div class="n2-cadre"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ N2. Petit contrôle ============ -->
+<section class="ecran" data-ecran="n2-controle">
+  <div class="conteneur large">
+    <h1>Petit contrôle</h1>
+    <p class="n2-intro">À vous de jouer, sans aide : 4 petites questions.</p>
+    <div class="n2-exercice">
+      <div class="n2-consigne"></div>
+      <div class="n2-cadre"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ N2. Fin ============ -->
+<section class="ecran" data-ecran="n2-fin">
+  <div class="conteneur centre">
+    <img src="assets/logo-pimms77.png" alt="Pimms Médiation 77 Melun" class="logo">
+    <p class="grand-emoji" aria-hidden="true">🎉</p>
+    <h1>Bravo <span class="prenom-courant"></span> !</h1>
+    <p class="chapeau">Vous avez terminé le deuxième atelier.<br>La prochaine fois : les mails.</p>
+    <a class="bouton bouton-secondaire lien-vocabulaire" href="https://pimmsmediation77.github.io/Ateliers-Vocabulaire/" target="_blank" rel="noopener">📖 Revoir les mots du jour (vocabulaire)</a>
+  </div>
+</section>
+
 <!-- ============ Résultats (CoNum) ============ -->
 <section class="ecran ecran-conum" data-ecran="resultats">
   <div class="conteneur large">
     <h1>Résultats enregistrés sur ce poste</h1>
-    <p class="note">Maquette : les résultats restent dans ce navigateur. Téléchargez-les pour les garder.</p>
+    <p class="note">Copie locale : les résultats sont envoyés à Outil Stats. En session privée, cette copie disparaît à la fermeture du navigateur.</p>
     <div id="tableau-resultats"></div>
+    <h2 class="titre-resultats-n2">Atelier 2</h2>
+    <div id="tableau-resultats-n2"></div>
     <div class="actions">
       <button class="bouton" id="btn-telecharger">Télécharger (CSV)</button>
       <button class="bouton bouton-danger" id="btn-effacer-resultats">Effacer les résultats</button>
@@ -312,6 +442,7 @@
   </div>
 </section>
 
+<script src="niveau2.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

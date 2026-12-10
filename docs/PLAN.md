@@ -7,10 +7,14 @@ Outil Stats, Ateliers Bureautique).
 ## Principe
 
 - **Un usager = un parcours** de 4 niveaux, suivi du début à la fin.
-- **Accès usager** : au niveau 1, clic sur son prénom dans la liste du groupe
-  (l'usager ne sait pas encore taper). À partir du niveau 2, connexion par un
-  code de parcours remis par le CoNum. Pas d'e-mail, pas de mot de passe, pas
-  de nom complet (prénom ou pseudo).
+- **Accès usager**, à tous les niveaux : l'usager clique sur son prénom dans
+  la liste du groupe, rien d'autre. Pas de code propre à chaque usager
+  (décidé le 10 décembre 2026, à la place du « code de parcours » prévu
+  d'abord). Le poste est ouvert par un fichier lanceur posé sur le bureau,
+  qui contient le code du mois et que le CoNum remplace une fois par mois ;
+  les postes sont en session privée. Voir `docs/LIAISON-OUTIL-STATS.md`,
+  « Code du mois et fichier lanceur », et la piste du futur réseau privé. Pas d'e-mail, pas de mot de passe, pas de nom
+  complet (prénom ou pseudo).
 - **Accès CoNum** : liste de ses usagers, avancement, résultats des exercices,
   évolution entre le questionnaire de début et celui de fin.
 - **Questionnaire de début et de fin** : les mêmes questions aux deux moments,
@@ -155,14 +159,60 @@ Notions :
   couper, coller, déplacer, sélection multiple et Ctrl + clic, épingler,
   corbeille, périphériques externes.
 
-Exercices :
-- montrer sur une fausse fenêtre de navigateur la barre d'adresse, un onglet,
-  le bouton retour, les favoris ;
-- reconnaître dans des résultats de recherche le nom du site et son adresse ;
-- explorateur simulé : créer un dossier dans Documents, y déplacer un
-  fichier, renommer, supprimer puis restaurer depuis la corbeille,
-  sélectionner plusieurs fichiers ;
-- quiz : fichier ou dossier ? quel format (image, document, vidéo) ?
+Format : **une seule séance d'1 h** (décidé le 10 décembre 2026). Les
+présentations donnent des idées et le contexte ; elles ne sont pas à suivre
+en entier (environ 2 h de navigateur et 2 h d'explorateur). À voir plus tard :
+une séance plus longue, ou deux séances séparées (navigateur, puis
+explorateur), chacune avec son petit contrôle.
+
+Aucun site d'exercices externe propre à ce niveau dans le catalogue du
+portail : tout se fait dans des fausses fenêtres simulées dans l'app (aucun
+risque d'abîmer un vrai dossier). L'usager sait maintenant taper.
+
+Écrans du niveau 2 (10 décembre 2026, temps indicatifs ; **maquette
+construite** dans `app/niveau2.js`, à tester en atelier) :
+
+Partie A, le bureau et internet (environ 25 min)
+1. **Bienvenue niveau 2** (2 min) : rappel du cycle, niveau 1 coché,
+   programme du jour.
+2. **Le bureau** (5 min) : fausse capture de Windows, consignes à cliquer
+   (corbeille, barre des tâches, menu Démarrer, une application, un
+   fichier), puis une fenêtre à réduire, mettre en plein écran et fermer.
+3. **Internet, c'est une bibliothèque** (5 min) : écran de présentation
+   (site = livre, page web = page, navigateur = libraire, moteur de
+   recherche = catalogue, internet = l'accès), puis jeu d'association
+   (Google, Edge, ameli.fr à ranger dans la bonne case).
+4. **La fenêtre du navigateur** (5 min) : fausse fenêtre, consignes à cliquer
+   (retour, avance, actualiser, barre d'adresse, onglets, favoris, options).
+5. **Faire une recherche** (8 min) : taper « pimms77 » dans la fausse barre,
+   trouver le vrai site parmi des résultats trompeurs (logo, nom, adresse),
+   l'ajouter aux favoris (étoile).
+
+Partie B, l'explorateur (environ 30 min)
+6. **Fichier, dossier, application** (5 min) : écran de présentation, puis
+   quiz sur des icônes (fichier ou dossier ? image, document, vidéo ou
+   musique ?).
+7. **Se repérer dans l'explorateur** (5 min) : faux explorateur, consignes à
+   cliquer (volet de navigation, barre d'adresse, recherche, barre d'outils,
+   accès rapide).
+8. **Missions dans l'explorateur simulé** (15 min), guidées une par une :
+   créer un dossier « Mes papiers » dans Documents, y déplacer
+   `facture.pdf` (glisser, ou couper / coller), renommer un fichier,
+   supprimer un fichier puis le restaurer depuis la corbeille. Si le temps le
+   permet : sélectionner plusieurs photos (Ctrl + clic ou zone) et les
+   déplacer, passer en grandes icônes, épingler un dossier dans l'accès
+   rapide.
+9. **Contrôle de fin de niveau** (5 min) : 3 ou 4 missions courtes sans
+   guidage, mêlant navigateur et explorateur, notées comme au niveau 1
+   (réussi du premier coup, réussi après une aide, non réussi).
+
+10. **Fin** : bravo, lien vers l'app vocabulaire (catégories Réseau et
+    Usages).
+
+Laissé de côté (à l'oral si besoin, sans exercice) : l'ordinateur comparé au
+corps humain, les connectiques, le comparatif des navigateurs, les types de
+connexion, les options avancées (extensions, effacer l'historique), les
+tailles de fichiers, les périphériques externes, désinstaller un programme.
 
 Vocabulaire : niveau numérique, catégories Réseau et Usages.
 
@@ -258,7 +308,10 @@ Décidé le 9 décembre 2026 :
 - **copie locale du suivi** : l'usager revient sur la même machine, donc
   chaque usager a un dossier local (étapes faites, étape la plus avancée,
   résultats), qui permet de reprendre où il s'était arrêté. Il est marqué
-  « à synchroniser » et sera envoyé à Outil Stats quand la liaison existera ;
+  « à synchroniser » et sera envoyé à Outil Stats quand la liaison existera.
+  Revu le 10 décembre 2026 : les postes sont en session privée, cette copie
+  disparaît à la fermeture du navigateur ; la reprise viendra d'Outil Stats
+  (voir `docs/LIAISON-OUTIL-STATS.md`) ;
 - **réveil du serveur** : à l'ouverture, l'app appelle
   `https://pimms-stats-api.onrender.com/api/health` pour que le serveur
   Render soit réveillé avant d'en avoir besoin ;
@@ -270,3 +323,10 @@ Décidé le 9 décembre 2026 :
   Windows, 3 Mails, 4 Sécurité ;
 - on commence par le niveau 1, d'abord sous forme de maquette sans serveur
   testée en atelier.
+- niveau 2 construit en maquette le 10 décembre 2026 (`app/niveau2.js`,
+  chargé avant `app/app.js`) : l'atelier du jour se déduit des étapes déjà
+  faites (niveau 1 terminé → niveau 2) ; le CoNum peut changer d'atelier
+  depuis son menu. Étapes envoyées : `n2-<écran>` à chaque écran,
+  `n2-<écran>-resultat` à la fin d'un exercice, `n2-missions-resultat`, puis
+  `n2-bilan` (petit contrôle, missions, exercices). L'écran Résultats du
+  CoNum a un tableau « Atelier 2 ».

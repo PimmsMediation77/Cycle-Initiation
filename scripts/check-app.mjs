@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * npm test : contrôles rapides de l'app avant un commit ou une version.
- * - syntaxe JavaScript de app/app.js
+ * - syntaxe JavaScript de app/app.js et app/niveau2.js
  * - fichiers référencés par app/index.html présents
- * - identifiants utilisés par app.js (#id) présents dans index.html
+ * - identifiants utilisés par app.js et niveau2.js (#id) présents dans index.html
  * - numéro de version de index.html identique à celui de package.json
  */
 
@@ -16,18 +16,23 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APP = path.join(ROOT, "app");
 const erreurs = [];
 
-const syntaxe = spawnSync(process.execPath, ["--check", path.join(APP, "app.js")], { encoding: "utf8" });
-if (syntaxe.status !== 0) erreurs.push(`Syntaxe de app.js :\n${syntaxe.stderr.trim()}`);
+const SCRIPTS = ["app.js", "niveau2.js"];
+for (const nom of SCRIPTS) {
+  const syntaxe = spawnSync(process.execPath, ["--check", path.join(APP, nom)], { encoding: "utf8" });
+  if (syntaxe.status !== 0) erreurs.push(`Syntaxe de ${nom} :\n${syntaxe.stderr.trim()}`);
+}
 
 const html = readFileSync(path.join(APP, "index.html"), "utf8");
 for (const [, ref] of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) {
   if (!existsSync(path.join(APP, ref))) erreurs.push(`Fichier introuvable référencé par index.html : ${ref}`);
 }
 
-const js = readFileSync(path.join(APP, "app.js"), "utf8");
 const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
-for (const [, id] of js.matchAll(/\$\("#([\w-]+)"\)/g)) {
-  if (!ids.has(id)) erreurs.push(`app.js utilise #${id}, absent de index.html`);
+for (const nom of SCRIPTS) {
+  const js = readFileSync(path.join(APP, nom), "utf8");
+  for (const [, id] of js.matchAll(/\$\("#([\w-]+)"\)/g)) {
+    if (!ids.has(id)) erreurs.push(`${nom} utilise #${id}, absent de index.html`);
+  }
 }
 
 const version = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
