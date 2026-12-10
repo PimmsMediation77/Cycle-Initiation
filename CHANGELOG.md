@@ -2,6 +2,12 @@
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.1.5](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.4...v0.1.5) (2026-12-10)
+
+### Corrigé
+
+* **accueil:** proposer l'atelier suivant quand celui du jour est terminé ([3bcf91d](https://github.com/PimmsMediation77/Cycle-Initiation/commit/3bcf91d6a262b0b252fef0349a37b43862b923ff))
+
 ## [0.1.4](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.3...v0.1.4) (2026-12-10)
 
 ### Ajouté

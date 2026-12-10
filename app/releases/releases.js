@@ -1,7 +1,30 @@
 window.RELEASES_DATA = {
-  "version": "0.1.4",
-  "updatedAt": "2026-12-10T15:28:49.573Z",
+  "version": "0.1.5",
+  "updatedAt": "2026-12-10T15:33:01.165Z",
   "releases": [
+    {
+      "version": "0.1.5",
+      "tag": "v0.1.5",
+      "date": "2026-12-10",
+      "releaseType": "patch",
+      "nature": "corrections",
+      "resume": "Quand un atelier est terminé, l'accueil propose maintenant de commencer le suivant.",
+      "points": [
+        "Après l'atelier 3, le grand bouton de l'accueil devient « Commencer l'atelier 4 : la sécurité » ; l'atelier suivant est marqué « Prochain » au lieu de « Bientôt ».",
+        "« Refaire l'atelier » reste possible, avec le bouton à côté.",
+        "Plus besoin de passer par le menu CoNum ou de choisir de nouveau la personne pour changer d'atelier."
+      ],
+      "elements": [
+        {
+          "type": "fix",
+          "typeLabel": "Corrigé",
+          "scope": "accueil",
+          "description": "proposer l'atelier suivant quand celui du jour est terminé",
+          "breaking": false,
+          "hash": "3bcf91d"
+        }
+      ]
+    },
     {
       "version": "0.1.4",
       "tag": "v0.1.4",
