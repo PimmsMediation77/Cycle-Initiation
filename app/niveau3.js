@@ -118,7 +118,9 @@
   }
 
   /* Options : connexion (commencer déconnecté), rangement (déplacer, supprimer, dossiers),
-     dossiersPerso (noms de dossiers déjà créés). */
+     dossiersPerso (noms de dossiers déjà créés), messages (fonction(moi) qui donne d'autres
+     messages de départ ; un message peut avoir un « lien », affiché comme un lien cliquable),
+     signalement (bouton « ⚠️ Signaler » dans un message : le niveau décide de la suite). */
   function Messagerie(o) {
     o = o || {};
     var self = this;
@@ -136,7 +138,9 @@
       ouvert: null,
       recherche: "",
       perso: (o.dossiersPerso || []).map(function (nom) { compteur += 1; return { id: "perso-" + compteur, nom: nom }; }),
-      messages: messagesDeDepart(moi),
+      messages: (o.messages || messagesDeDepart)(moi).map(function (m) {
+        m.pj = m.pj || []; m.etoile = !!m.etoile; return m;
+      }),
       redaction: null,
       menuCompte: false,
       menuDeplacer: false,
@@ -293,6 +297,10 @@
         barre.appendChild(deplacer);
         barre.appendChild(el("button", { type: "button", class: "mx-bouton mx-supprimer", title: "Supprimer", text: "🗑 Supprimer" }));
       }
+      if (o.signalement && m.dossier !== "envoyes" && m.dossier !== "brouillons") {
+        barre.appendChild(el("button", { type: "button", class: "mx-bouton mx-signaler", "data-id": m.id,
+          title: "Signaler ce message comme une arnaque", text: "⚠️ Signaler" }));
+      }
       barre.appendChild(el("button", { type: "button", class: "mx-bouton mx-etoile" + (m.etoile ? " active" : ""), "data-id": m.id, text: m.etoile ? "★ Suivi" : "☆ Suivre" }));
       principal.appendChild(barre);
       var envoye = m.dossier === "envoyes" || m.dossier === "brouillons";
@@ -306,6 +314,11 @@
         ]),
         el("div", { class: "mx-lecture-texte", text: m.texte })
       ]);
+      if (m.lien) {
+        lecture.appendChild(el("p", { class: "mx-lecture-lien" }, [
+          el("button", { type: "button", class: "mx-lien", "data-id": m.id, text: m.lien })
+        ]));
+      }
       if (m.pj.length) {
         var pjs = el("div", { class: "mx-pjs" });
         m.pj.forEach(function (p) {
@@ -570,6 +583,7 @@
       annoncer("Message mis à la corbeille.");
       signaler({ type: "supprimer", id: id });
     };
+    self.annoncer = annoncer;
     self.deplacer = function (id, dossierId) {
       var m = self.message(id);
       if (!m) return;
@@ -658,6 +672,8 @@
       if ((b = t.closest(".mx-deplacer"))) { etat.menuDeplacer = !etat.menuDeplacer; rendrePrincipal(); apresRendu.forEach(function (fn) { fn(); }); return; }
       if ((b = t.closest(".mx-vers"))) { self.deplacer(etat.ouvert, b.getAttribute("data-id")); return; }
       if ((b = t.closest(".mx-supprimer"))) { self.supprimer(etat.ouvert); return; }
+      if ((b = t.closest(".mx-signaler"))) { signaler({ type: "signalement", id: b.getAttribute("data-id") }); return; }
+      if ((b = t.closest(".mx-lien"))) { signaler({ type: "lien", id: b.getAttribute("data-id") }); return; }
       if ((b = t.closest(".mx-vider"))) { self.viderCorbeille(); return; }
       if ((b = t.closest(".mx-telecharger"))) { self.telecharger(b.getAttribute("data-nom")); return; }
       if ((b = t.closest(".mx-repondre"))) { self.repondre(); return; }
@@ -1487,5 +1503,5 @@
 
   N2.ajouter({ suite: SUITE, titres: TITRES, constructeurs: CONSTRUCTEURS });
 
-  window.CycleN3 = { Messagerie: Messagerie, adresseUsager: adresseUsager };
+  window.CycleN3 = { Messagerie: Messagerie, adresseUsager: adresseUsager, quiz: quiz, pareil: pareil };
 })();

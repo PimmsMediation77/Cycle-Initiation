@@ -747,3 +747,94 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
 .mx input.mx-nom-dossier { padding: 4px 6px; border: 2px solid var(--pimms-bleu); border-radius: 6px; }
 .mx input.mx-champ-connexion { padding: 12px; border: 2px solid #c9ced1; border-radius: 8px; }
 .mx input.mx-champ-connexion:focus { outline: none; border-color: var(--pimms-bleu); }
+
+/* ---------- Niveau 4 : la sécurité ---------- */
+.n4-definition { background: var(--carte); border: 2px solid var(--bord); border-radius: 14px; padding: 12px 16px; margin: 0 0 14px; }
+.n4-questions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 12px; }
+.n4-questions div { background: var(--carte); border: 2px solid var(--bord); border-radius: 14px; padding: 12px 14px; }
+.n4-lettre { display: block; font-size: 1.4rem; font-weight: 700; color: var(--pimms-bleu); }
+.n4-cibles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 0 10px; }
+.n4-cibles span { background: var(--rose-clair); border-radius: 999px; padding: 6px 14px; font-weight: 600; }
+.n4-alerte { text-align: center; font-weight: 600; margin: 0 0 14px; }
+.n4-regle { text-align: center; font-weight: 700; color: #fff; background: var(--danger); border-radius: 12px; padding: 10px 16px; margin: 0 0 14px; }
+.n4-regles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 0 14px; }
+.n4-regles p { margin: 0; background: var(--carte); border: 2px solid var(--bord); border-radius: 12px; padding: 10px 14px; }
+.n4-asso .asso-cases { grid-template-columns: repeat(5, 1fr); }
+.n4-asso .asso-mot { max-width: 420px; }
+.n4-arrivee { background: var(--carte); }
+.n4-reflexe { list-style: none; padding: 0; margin: 0 auto 20px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 900px; counter-reset: reflexe; }
+.n4-reflexe li { background: var(--carte); border: 3px solid var(--pimms-vert); border-radius: 14px; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+.n4-reflexe li:first-child { border-color: var(--danger); }
+.n4-reflexe strong { font-size: 1.05rem; }
+.n4-liens { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* Faux messages, publications et pages (dessinés) */
+.fx-post, .fx-conv, .fx-page, .fx-mail, .fx-appel, .fx-tel { width: min(480px, 100%); text-align: left; border-radius: 14px; background: #fff; border: 1px solid var(--bord); box-shadow: var(--ombre); }
+.fx-post { padding: 12px 14px; }
+.fx-post-haut, .fx-conv-haut { display: flex; align-items: center; gap: 10px; }
+.fx-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--pimms-gris); display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; flex: none; }
+.fx-doux { color: var(--texte-doux); font-size: .88rem; }
+.fx-post-texte { font-weight: 600; margin: 10px 0; }
+.fx-image { position: relative; background: linear-gradient(160deg, #3b3b3b, #9a5a2c); border-radius: 10px; min-height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; }
+.fx-image-symbole { font-size: 4rem; line-height: 1; }
+.fx-image-legende { background: var(--danger); color: #fff; font-weight: 700; padding: 4px 12px; border-radius: 6px; }
+.fx-post-stats { margin: 8px 0 0; color: var(--texte-doux); font-size: .88rem; }
+.fx-conv { overflow: hidden; background: #f4f1ea; }
+.fx-conv-haut { padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--bord); }
+.fx-whatsapp .fx-conv-haut { background: #1f7a5c; color: #fff; }
+.fx-bulle { display: block; margin: 12px 14px; background: #fff; border-radius: 14px; padding: 10px 14px; line-height: 1.5; }
+.fx-bulle > span { display: inline; }
+.fx-lien-faux { display: block !important; color: #1a4fd6; text-decoration: underline; word-break: break-all; margin-top: 6px; }
+.fx-heure { display: block !important; text-align: right; color: var(--texte-doux); font-size: .8rem; }
+.fx-page { overflow: hidden; }
+.fx-page-barre { display: flex; gap: 10px; align-items: center; background: var(--pimms-gris); padding: 8px 12px; border-bottom: 1px solid var(--bord); }
+.fx-page-adresse { flex: 1; background: #fff; border-radius: 999px; padding: 3px 12px; font-family: Consolas, "Courier New", monospace; font-size: .9rem; }
+.fx-page-corps { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.fx-page-corps.centre { align-items: center; }
+.fx-page-corps p { margin: 4px 0; }
+.fx-page-titre { font-size: 1.15rem; }
+.fx-resultat { border-bottom: 1px solid var(--bord); padding-bottom: 6px; }
+.fx-mail { padding: 12px 16px; }
+.fx-mail p { margin: 4px 0; }
+.fx-mail-texte { white-space: pre-line; margin-top: 10px !important; }
+.fx-mail-alerte { color: var(--danger); font-weight: 700; }
+.fx-appel { background: #1d1d22; color: #fff; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fx-appel .fx-doux { color: #c9c9cf; }
+.fx-appel-numero { font-size: 1.6rem; }
+.fx-appel .fx-bulle { color: var(--texte); }
+.fx-geste { font-size: 1.3rem; max-width: 520px; text-align: center; }
+
+/* Repérer les signaux : zones à cliquer */
+.fx-signaux { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.fx-type { margin: 0; font-weight: 700; }
+.fx-tel { padding: 8px 0 4px; background: #f4f1ea; overflow: hidden; }
+.fx-tel .fx-conv-haut { background: transparent; border: none; }
+.fx-tel-haut { padding: 0 14px; }
+.fx-zone { font: inherit; color: inherit; text-align: left; background: transparent; border: 2px dashed transparent; border-radius: 6px; padding: 1px 4px; cursor: pointer; }
+.fx-zone:hover { border-color: var(--pimms-bleu); background: var(--bleu-clair); }
+.fx-zone-lien { color: #1a4fd6; text-decoration: underline; display: block; margin-top: 6px; word-break: break-all; }
+.fx-zone-bouton { background: #1a4fd6; color: #fff; font-weight: 700; padding: 8px 18px; text-decoration: none; display: inline-block; }
+.fx-zone-bouton:hover { background: #1440b0; }
+.fx-zone-logo { font-size: 1.3rem; font-weight: 700; color: #1a4fd6; }
+.fx-zone-champs { min-width: 240px; padding: 10px 14px; border: 1px solid var(--bord); background: #fafafa; text-align: center; color: var(--texte-doux); }
+.fx-zone.trouve { border: 2px solid var(--danger); background: #fdecea; color: var(--danger); }
+.fx-zone.neutre { border: 2px solid #b8b8b8; background: var(--pimms-gris); }
+.fx-page .fx-page-barre .fx-zone { flex: 1; background: #fff; border-radius: 999px; font-family: Consolas, "Courier New", monospace; font-size: .9rem; }
+.fx-page .fx-page-barre .fx-zone.trouve { background: #fdecea; }
+
+/* Vrai message ou arnaque : lien dans un message et page piège */
+.fx-tri { position: relative; }
+.mx-lecture-lien { margin: 12px 0 0; }
+.mx-lien { font: inherit; background: none; border: none; padding: 0; color: #1a4fd6; text-decoration: underline; cursor: pointer; }
+.mx-signaler { border-color: var(--danger); color: var(--danger); font-weight: 600; }
+.fx-piege { position: absolute; inset: 0; z-index: 20; background: rgba(19, 16, 13, .55); display: flex; align-items: center; justify-content: center; border-radius: 14px; }
+.fx-piege[hidden] { display: none; }
+.fx-piege-boite { background: #fff; border: 4px solid var(--danger); border-radius: 16px; padding: 18px 24px; max-width: 460px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fx-piege-boite strong { color: var(--danger); font-size: 1.3rem; }
+.fx-piege-boite p { margin: 4px 0; }
+
+@media (max-width: 900px) {
+  .n4-questions, .n4-regles { grid-template-columns: repeat(2, 1fr); }
+  .n4-asso .asso-cases { grid-template-columns: repeat(2, 1fr); }
+  .n4-reflexe { grid-template-columns: 1fr; }
+}

@@ -27,7 +27,8 @@
   /* Résultats du niveau 2 (bilan de fin), copie locale comme pour le niveau 1. */
   var CLE_RESULTATS_N2 = "cycle-initiation.resultats-n2";
   var CLE_RESULTATS_N3 = "cycle-initiation.resultats-n3";
-  var CLES_RESULTATS = { 2: CLE_RESULTATS_N2, 3: CLE_RESULTATS_N3 };
+  var CLE_RESULTATS_N4 = "cycle-initiation.resultats-n4";
+  var CLES_RESULTATS = { 2: CLE_RESULTATS_N2, 3: CLE_RESULTATS_N3, 4: CLE_RESULTATS_N4 };
 
   /* Étapes de chaque niveau, dans l'ordre. L'identifiant part à Outil Stats sous la forme
      « nN-identifiant » ; l'accueil (« bienvenue ») est commun aux niveaux. `fin` : étape envoyée
@@ -78,10 +79,27 @@
         { id: "missions", ecran: "n3-missions", libelle: "Missions" },
         { id: "controle", ecran: "n3-controle", libelle: "Petit contrôle" }
       ]
+    },
+    4: {
+      titre: "la sécurité",
+      fin: "bilan",
+      ecranFin: "n4-fin",
+      etapes: [
+        { id: "bienvenue", ecran: "bienvenue", libelle: "Bienvenue" },
+        { id: "fakenews", ecran: "n4-fakenews", libelle: "Les fake news" },
+        { id: "verifier", ecran: "n4-verifier", libelle: "Je vérifie une information" },
+        { id: "arnaqueur", ecran: "n4-arnaqueur", libelle: "Que cherche l'arnaqueur ?" },
+        { id: "signaux", ecran: "n4-signaux", libelle: "Les signaux d'alerte" },
+        { id: "tri", ecran: "n4-tri", libelle: "Vrai message ou arnaque ?" },
+        { id: "situations", ecran: "n4-situations", libelle: "Que feriez-vous ?" },
+        { id: "erreur", ecran: "n4-erreur", libelle: "Que faire après une arnaque ?" },
+        { id: "controle", ecran: "n4-controle", libelle: "Petit contrôle" },
+        { id: "arrivee", ecran: "n4-arrivee", libelle: "Mon point d'arrivée" }
+      ]
     }
   };
-  /* Niveaux construits dans l'app (le niveau 4 viendra ensuite). */
-  var NIVEAUX_DISPONIBLES = [1, 2, 3];
+  /* Niveaux construits dans l'app. */
+  var NIVEAUX_DISPONIBLES = [1, 2, 3, 4];
   var PROCHAINS = { 1: "internet et les dossiers", 2: "les mails", 3: "la sécurité" };
 
   var CAPACITES = [
@@ -264,7 +282,17 @@
     "n3-repondre": "#/niveau-3/repondre-transferer",
     "n3-missions": "#/niveau-3/missions",
     "n3-controle": "#/niveau-3/controle",
-    "n3-fin": "#/niveau-3/bravo"
+    "n3-fin": "#/niveau-3/bravo",
+    "n4-fakenews": "#/niveau-4/fake-news",
+    "n4-verifier": "#/niveau-4/verifier",
+    "n4-arnaqueur": "#/niveau-4/arnaqueur",
+    "n4-signaux": "#/niveau-4/signaux-d-alerte",
+    "n4-tri": "#/niveau-4/vrai-ou-arnaque",
+    "n4-situations": "#/niveau-4/que-feriez-vous",
+    "n4-erreur": "#/niveau-4/apres-une-arnaque",
+    "n4-controle": "#/niveau-4/controle",
+    "n4-arrivee": "#/niveau-4/point-d-arrivee",
+    "n4-fin": "#/niveau-4/bravo"
   };
   var ECRANS_CONUM = ["choix", "preparation", "resultats"];
   var CLE_SESSION = "cycle-initiation.session";
@@ -310,6 +338,7 @@
       if (niveauEcran) etat.niveau = niveauEcran;
       if (nom === "n2-fin") etat.niveau = 2;
       if (nom === "n3-fin") etat.niveau = 3;
+      if (nom === "n4-fin") etat.niveau = 4;
       noterEtape(nom);
     }
     $$(".ecran").forEach(function (el) {
@@ -335,7 +364,7 @@
     if (nom === "preparation") construireEcranCode();
     if (nom === "bienvenue") construireBienvenue();
     if (nom === "formulaire") $("#champ-prenom").focus();
-    if (/^n[23]-/.test(nom) && window.CycleN2) window.CycleN2.afficher(nom);
+    if (/^n[234]-/.test(nom) && window.CycleN2) window.CycleN2.afficher(nom);
     window.scrollTo(0, 0);
   }
 
@@ -563,7 +592,7 @@
   }
 
   function libelleEcran(ecran) {
-    if (ecran === "fin" || ecran === "n2-fin" || ecran === "n3-fin") return "Bravo";
+    if (ecran === "fin" || /^n[234]-fin$/.test(ecran)) return "Bravo";
     for (var n in NIVEAUX) {
       var e = NIVEAUX[n].etapes.filter(function (x) { return x.ecran === ecran; })[0];
       if (e) return e.libelle;
@@ -608,7 +637,9 @@
     etat.reprise = enCours ? av.derniere.ecran : null;
 
     var texte = $("#texte-bienvenue");
-    if (av.termine) {
+    if (av.termine && !PROCHAINS[niveau]) {
+      texte.innerHTML = "Bon retour ! Vous avez terminé les 4 ateliers du cycle.<br>Bravo pour tout ce chemin !";
+    } else if (av.termine) {
       texte.innerHTML = "Bon retour ! Vous avez terminé l'atelier " + niveau + ".<br>Prochain atelier : " + PROCHAINS[niveau] + ".";
     } else if (enCours) {
       texte.innerHTML = "Bon retour ! Vous aviez commencé l'atelier " + niveau + ".<br>On reprend où vous en étiez ?";
@@ -877,7 +908,7 @@
     catch (e) { return iso; }
   }
 
-  /* ---------- Fin des niveaux 2 et 3 (appelée par niveau2.js et niveau3.js) ---------- */
+  /* ---------- Fin des niveaux 2 à 4 (appelée par niveau2.js, niveau3.js et niveau4.js) ---------- */
   function terminerNiveau(n, bilan) {
     var date = new Date().toISOString();
     var d = dossierDe(etat.usager);
@@ -914,16 +945,30 @@
     deconnexion: "Se déconnecter", etoile: "Étoile (bonus)", vider: "Vider la corbeille (bonus)"
   };
 
+  var LIBELLES_CONTROLE_N4 = {
+    partage: "Info très partagée", code: "Code reçu par SMS", sources: "Plusieurs sources",
+    photo: "Photo", officiel: "Site officiel", sms: "SMS à juger"
+  };
+  var LIBELLES_MISSIONS_N4 = {
+    ameli: "Faux remboursement", livraison: "Faux frais de livraison", banque: "Fausse banque", cadeau: "Faux cadeau"
+  };
+
   function construireResultatsN2() {
     construireResultatsNiveau(CLE_RESULTATS_N2, "#tableau-resultats-n2", LIBELLES_CONTROLE_N2, LIBELLES_MISSIONS_N2);
     construireResultatsNiveau(CLE_RESULTATS_N3, "#tableau-resultats-n3", LIBELLES_CONTROLE_N3, LIBELLES_MISSIONS_N3);
+    construireResultatsNiveau(CLE_RESULTATS_N4, "#tableau-resultats-n4", LIBELLES_CONTROLE_N4, LIBELLES_MISSIONS_N4,
+      "Arnaques signalées", true);
   }
 
-  function construireResultatsNiveau(cle, selecteur, libellesControle, libellesMissions) {
+  /* titreMissions : en-tête de la colonne des missions ; capacites : colonne « Point d'arrivée »
+     (questionnaire de fin, niveau 4). */
+  function construireResultatsNiveau(cle, selecteur, libellesControle, libellesMissions, titreMissions, capacites) {
     var liste = lire(cle, []);
     var zone = $(selecteur);
     if (!liste.length) { zone.innerHTML = "<p>Aucun résultat pour l'instant.</p>"; return; }
-    var html = '<table class="tableau"><thead><tr><th>Prénom</th><th>Date</th><th>Petit contrôle</th><th>Missions</th><th>Exercices (du premier coup)</th></tr></thead><tbody>';
+    var html = '<table class="tableau"><thead><tr><th>Prénom</th><th>Date</th><th>Petit contrôle</th><th>' +
+      echapper(titreMissions || "Missions") + "</th><th>Exercices (du premier coup)</th>" +
+      (capacites ? "<th>Point d'arrivée : je me sens capable de…</th>" : "") + "</tr></thead><tbody>";
     liste.forEach(function (r) {
       var b = r.bilan || {};
       var exercices = Object.keys(b.exercices || {}).map(function (k) {
@@ -932,7 +977,10 @@
       }).join("<br>");
       html += "<tr><td>" + echapper(r.prenom) + "</td><td>" + echapper(dateLisible(r.date)) + "</td>" +
         "<td><strong>" + b.reussis + "/" + b.total + "</strong><br>" + cellulesStatuts(b.controle, libellesControle) + "</td>" +
-        "<td>" + cellulesStatuts(b.missions, libellesMissions) + "</td><td>" + exercices + "</td></tr>";
+        "<td>" + cellulesStatuts(b.missions, libellesMissions) + "</td><td>" + exercices + "</td>" +
+        (capacites ? "<td>" + (b.capacites || []).map(function (c, i) {
+          return echapper(CAPACITES[i]) + " : <strong>" + echapper(c || "sans réponse") + "</strong>";
+        }).join("<br>") + "</td>" : "") + "</tr>";
     });
     zone.innerHTML = html + "</tbody></table>";
   }
@@ -993,6 +1041,7 @@
       ecrire(CLE_RESULTATS, []);
       ecrire(CLE_RESULTATS_N2, []);
       ecrire(CLE_RESULTATS_N3, []);
+      ecrire(CLE_RESULTATS_N4, []);
       construireResultats();
     }
   });
@@ -1142,7 +1191,7 @@
   });
 
   /* ---------- Démarrage ---------- */
-  if (window.CycleN2) window.CycleN2.init({ aller: aller, envoyer: mettreEnFile, terminer: function (bilan, niveau) { terminerNiveau(niveau || 2, bilan); } });
+  if (window.CycleN2) window.CycleN2.init({ aller: aller, envoyer: mettreEnFile, capacites: CAPACITES, terminer: function (bilan, niveau) { terminerNiveau(niveau || 2, bilan); } });
   reveillerServeur();
   construireCapacites();
   // Personne déjà au poste dans cet onglet (rechargement de la page) : on la garde.
