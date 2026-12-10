@@ -249,8 +249,8 @@ de Gmail sans en copier le logo) : rien n'est vraiment envoyé, aucune vraie
 adresse n'est créée. Créer une vraie adresse se fait à part, avec le CoNum,
 pour les personnes qui n'en ont pas (téléphone nécessaire).
 
-Écrans du niveau 3 (10 décembre 2026, temps indicatifs ; à construire dans
-`app/niveau3.js`, sur le modèle de `app/niveau2.js`) :
+Écrans du niveau 3 (10 décembre 2026, temps indicatifs ; **maquette
+construite** dans `app/niveau3.js`, à tester en atelier) :
 
 Partie A, l'adresse mail (environ 15 min)
 1. **Bienvenue niveau 3** (2 min) : écran commun, niveaux 1 et 2 cochés.
@@ -393,3 +393,11 @@ Décidé le 9 décembre 2026 :
   `n2-<écran>-resultat` à la fin d'un exercice, `n2-missions-resultat`, puis
   `n2-bilan` (petit contrôle, missions, exercices). L'écran Résultats du
   CoNum a un tableau « Atelier 2 ».
+- niveau 3 construit en maquette le 10 décembre 2026 (`app/niveau3.js`, chargé
+  après `app/niveau2.js` dont il reprend les outils : consignes, boutons
+  précédent / suivant, missions, petit contrôle). Fausse messagerie « Ma
+  messagerie » : connexion, dossiers, lecture, rédaction, pièce jointe,
+  répondre, transférer, recherche, dossiers personnels, déconnexion. Adresse
+  d'exercice : prénom + `.atelier@exemple.fr`, mot de passe `Atelier77`.
+  Étapes envoyées : `n3-<écran>`, `n3-<écran>-resultat`, `n3-missions-resultat`,
+  `n3-bilan`. Outil Stats n'a rien à changer (niveaux 1 à 4 déjà prévus).

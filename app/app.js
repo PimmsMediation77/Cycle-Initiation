@@ -26,6 +26,8 @@
 
   /* Résultats du niveau 2 (bilan de fin), copie locale comme pour le niveau 1. */
   var CLE_RESULTATS_N2 = "cycle-initiation.resultats-n2";
+  var CLE_RESULTATS_N3 = "cycle-initiation.resultats-n3";
+  var CLES_RESULTATS = { 2: CLE_RESULTATS_N2, 3: CLE_RESULTATS_N3 };
 
   /* Étapes de chaque niveau, dans l'ordre. L'identifiant part à Outil Stats sous la forme
      « nN-identifiant » ; l'accueil (« bienvenue ») est commun aux niveaux. `fin` : étape envoyée
@@ -59,10 +61,27 @@
         { id: "missions", ecran: "n2-missions", libelle: "Ranger ses fichiers" },
         { id: "controle", ecran: "n2-controle", libelle: "Petit contrôle" }
       ]
+    },
+    3: {
+      titre: "les mails",
+      fin: "bilan",
+      ecranFin: "n3-fin",
+      etapes: [
+        { id: "bienvenue", ecran: "bienvenue", libelle: "Bienvenue" },
+        { id: "courrier", ecran: "n3-courrier", libelle: "À quoi sert un mail" },
+        { id: "adresse", ecran: "n3-adresse", libelle: "L'adresse mail" },
+        { id: "creation", ecran: "n3-creation", libelle: "Créer une adresse" },
+        { id: "boite", ecran: "n3-boite", libelle: "La boîte mail" },
+        { id: "ecrire", ecran: "n3-ecrire", libelle: "Lire et écrire" },
+        { id: "pj", ecran: "n3-pj", libelle: "La pièce jointe" },
+        { id: "repondre", ecran: "n3-repondre", libelle: "Répondre et transférer" },
+        { id: "missions", ecran: "n3-missions", libelle: "Missions" },
+        { id: "controle", ecran: "n3-controle", libelle: "Petit contrôle" }
+      ]
     }
   };
-  /* Niveaux construits dans l'app (les niveaux 3 et 4 viendront ensuite). */
-  var NIVEAUX_DISPONIBLES = [1, 2];
+  /* Niveaux construits dans l'app (le niveau 4 viendra ensuite). */
+  var NIVEAUX_DISPONIBLES = [1, 2, 3];
   var PROCHAINS = { 1: "internet et les dossiers", 2: "les mails", 3: "la sécurité" };
 
   var CAPACITES = [
@@ -235,7 +254,17 @@
     "n2-explorateur": "#/niveau-2/explorateur",
     "n2-missions": "#/niveau-2/missions",
     "n2-controle": "#/niveau-2/controle",
-    "n2-fin": "#/niveau-2/bravo"
+    "n2-fin": "#/niveau-2/bravo",
+    "n3-courrier": "#/niveau-3/a-quoi-sert-un-mail",
+    "n3-adresse": "#/niveau-3/adresse",
+    "n3-creation": "#/niveau-3/creer-une-adresse",
+    "n3-boite": "#/niveau-3/boite-mail",
+    "n3-ecrire": "#/niveau-3/ecrire",
+    "n3-pj": "#/niveau-3/piece-jointe",
+    "n3-repondre": "#/niveau-3/repondre-transferer",
+    "n3-missions": "#/niveau-3/missions",
+    "n3-controle": "#/niveau-3/controle",
+    "n3-fin": "#/niveau-3/bravo"
   };
   var ECRANS_CONUM = ["choix", "preparation", "resultats"];
   var CLE_SESSION = "cycle-initiation.session";
@@ -280,6 +309,7 @@
       var niveauEcran = niveauDeLEcran(nom);
       if (niveauEcran) etat.niveau = niveauEcran;
       if (nom === "n2-fin") etat.niveau = 2;
+      if (nom === "n3-fin") etat.niveau = 3;
       noterEtape(nom);
     }
     $$(".ecran").forEach(function (el) {
@@ -305,7 +335,7 @@
     if (nom === "preparation") construireEcranCode();
     if (nom === "bienvenue") construireBienvenue();
     if (nom === "formulaire") $("#champ-prenom").focus();
-    if (/^n2-/.test(nom) && window.CycleN2) window.CycleN2.afficher(nom);
+    if (/^n[23]-/.test(nom) && window.CycleN2) window.CycleN2.afficher(nom);
     window.scrollTo(0, 0);
   }
 
@@ -533,7 +563,7 @@
   }
 
   function libelleEcran(ecran) {
-    if (ecran === "fin" || ecran === "n2-fin") return "Bravo";
+    if (ecran === "fin" || ecran === "n2-fin" || ecran === "n3-fin") return "Bravo";
     for (var n in NIVEAUX) {
       var e = NIVEAUX[n].etapes.filter(function (x) { return x.ecran === ecran; })[0];
       if (e) return e.libelle;
@@ -847,19 +877,19 @@
     catch (e) { return iso; }
   }
 
-  /* ---------- Fin du niveau 2 (appelée par niveau2.js) ---------- */
-  function terminerNiveau2(bilan) {
+  /* ---------- Fin des niveaux 2 et 3 (appelée par niveau2.js et niveau3.js) ---------- */
+  function terminerNiveau(n, bilan) {
     var date = new Date().toISOString();
     var d = dossierDe(etat.usager);
-    var n2 = niveauDuDossier(d, 2);
-    n2.resultat = bilan;
-    n2.termineLe = date;
+    var niv = niveauDuDossier(d, n);
+    niv.resultat = bilan;
+    niv.termineLe = date;
     enregistrerDossier(d);
-    var liste = lire(CLE_RESULTATS_N2, []);
+    var liste = lire(CLES_RESULTATS[n], []);
     liste.push({ prenom: etat.prenom, date: date, bilan: bilan });
-    ecrire(CLE_RESULTATS_N2, liste);
-    mettreEnFile("n2-" + NIVEAUX[2].fin, bilan);
-    aller("n2-fin", true);
+    ecrire(CLES_RESULTATS[n], liste);
+    mettreEnFile("n" + n + "-" + NIVEAUX[n].fin, bilan);
+    aller(NIVEAUX[n].ecranFin, true);
   }
 
   var LIBELLES_CONTROLE_N2 = {
@@ -876,9 +906,22 @@
     }).join("<br>");
   }
 
+  var LIBELLES_CONTROLE_N3 = {
+    ecrire: "Écrire un mail", repondre: "Répondre", rechercher: "Rechercher", ranger: "Ranger un mail"
+  };
+  var LIBELLES_MISSIONS_N3 = {
+    recherche: "Recherche", dossier: "Créer un dossier", ranger: "Ranger", supprimer: "Supprimer",
+    deconnexion: "Se déconnecter", etoile: "Étoile (bonus)", vider: "Vider la corbeille (bonus)"
+  };
+
   function construireResultatsN2() {
-    var liste = lire(CLE_RESULTATS_N2, []);
-    var zone = $("#tableau-resultats-n2");
+    construireResultatsNiveau(CLE_RESULTATS_N2, "#tableau-resultats-n2", LIBELLES_CONTROLE_N2, LIBELLES_MISSIONS_N2);
+    construireResultatsNiveau(CLE_RESULTATS_N3, "#tableau-resultats-n3", LIBELLES_CONTROLE_N3, LIBELLES_MISSIONS_N3);
+  }
+
+  function construireResultatsNiveau(cle, selecteur, libellesControle, libellesMissions) {
+    var liste = lire(cle, []);
+    var zone = $(selecteur);
     if (!liste.length) { zone.innerHTML = "<p>Aucun résultat pour l'instant.</p>"; return; }
     var html = '<table class="tableau"><thead><tr><th>Prénom</th><th>Date</th><th>Petit contrôle</th><th>Missions</th><th>Exercices (du premier coup)</th></tr></thead><tbody>';
     liste.forEach(function (r) {
@@ -888,8 +931,8 @@
         return echapper(k) + " : " + e.reussis + "/" + e.total;
       }).join("<br>");
       html += "<tr><td>" + echapper(r.prenom) + "</td><td>" + echapper(dateLisible(r.date)) + "</td>" +
-        "<td><strong>" + b.reussis + "/" + b.total + "</strong><br>" + cellulesStatuts(b.controle, LIBELLES_CONTROLE_N2) + "</td>" +
-        "<td>" + cellulesStatuts(b.missions, LIBELLES_MISSIONS_N2) + "</td><td>" + exercices + "</td></tr>";
+        "<td><strong>" + b.reussis + "/" + b.total + "</strong><br>" + cellulesStatuts(b.controle, libellesControle) + "</td>" +
+        "<td>" + cellulesStatuts(b.missions, libellesMissions) + "</td><td>" + exercices + "</td></tr>";
     });
     zone.innerHTML = html + "</tbody></table>";
   }
@@ -948,6 +991,8 @@
   $("#btn-effacer-resultats").addEventListener("click", function () {
     if (window.confirm("Effacer tous les résultats enregistrés sur ce poste ?")) {
       ecrire(CLE_RESULTATS, []);
+      ecrire(CLE_RESULTATS_N2, []);
+      ecrire(CLE_RESULTATS_N3, []);
       construireResultats();
     }
   });
@@ -1097,7 +1142,7 @@
   });
 
   /* ---------- Démarrage ---------- */
-  if (window.CycleN2) window.CycleN2.init({ aller: aller, envoyer: mettreEnFile, terminer: terminerNiveau2 });
+  if (window.CycleN2) window.CycleN2.init({ aller: aller, envoyer: mettreEnFile, terminer: function (bilan, niveau) { terminerNiveau(niveau || 2, bilan); } });
   reveillerServeur();
   construireCapacites();
   // Personne déjà au poste dans cet onglet (rechargement de la page) : on la garde.

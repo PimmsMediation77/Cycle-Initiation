@@ -16,7 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APP = path.join(ROOT, "app");
 const erreurs = [];
 
-const SCRIPTS = ["app.js", "niveau2.js"];
+const SCRIPTS = ["app.js", "niveau2.js", "niveau3.js"];
 for (const nom of SCRIPTS) {
   const syntaxe = spawnSync(process.execPath, ["--check", path.join(APP, nom)], { encoding: "utf8" });
   if (syntaxe.status !== 0) erreurs.push(`Syntaxe de ${nom} :\n${syntaxe.stderr.trim()}`);

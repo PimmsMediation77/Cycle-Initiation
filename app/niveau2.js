@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  /* Fourni par app.js : aller(écran), envoyer(étape, données), terminer(bilan). */
+  /* Fourni par app.js : aller(écran), envoyer(étape, données), terminer(bilan, niveau). */
   var api = null;
 
   function $(sel, racine) { return (racine || document).querySelector(sel); }
@@ -1640,7 +1640,7 @@
       bilan.controle = statuts;
       resultats["n2-controle"] = bilan;
       var exercices = {};
-      Object.keys(resultats).forEach(function (k) {
+      Object.keys(resultats).filter(function (k) { return /^n2-/.test(k); }).forEach(function (k) {
         exercices[k.replace(/^n2-/, "")] = { reussis: resultats[k].reussis, total: resultats[k].total };
       });
       api.terminer({
@@ -1650,7 +1650,7 @@
         controle: statuts,
         missions: resultats["n2-missions"] ? resultats["n2-missions"].missions : null,
         exercices: exercices
-      });
+      }, 2);
     }
 
     montrer();
@@ -1680,6 +1680,21 @@
     },
     /* Nouvelle personne au poste : on oublie les résultats de la précédente. */
     reinitialiser: function () { resultats = {}; },
-    Explorateur: Explorateur
+    Explorateur: Explorateur,
+    /* Un autre niveau (niveau3.js) ajoute ses écrans : ordre, titres et constructeurs. */
+    ajouter: function (def) {
+      ["suite", "titres", "constructeurs"].forEach(function (cle) {
+        var cible = { suite: SUITE, titres: TITRES, constructeurs: CONSTRUCTEURS }[cle];
+        Object.keys(def[cle] || {}).forEach(function (k) { cible[k] = def[cle][k]; });
+      });
+    },
+    /* Outils partagés avec les autres niveaux. */
+    outils: {
+      $: $, $$: $$, el: el, melanger: melanger, normaliser: normaliser,
+      bilanExercice: bilanExercice, finExercice: finExercice, preparer: preparer,
+      resultats: function () { return resultats; },
+      api: function () { return api; },
+      reprise: function (valeur) { if (arguments.length) reprise = valeur; return reprise; }
+    }
   };
 })();
