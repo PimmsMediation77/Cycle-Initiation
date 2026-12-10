@@ -27,6 +27,16 @@
     return n;
   }
 
+  /* Copie mélangée d'une liste (ordre aléatoire). */
+  function melanger(liste) {
+    var copie = liste.slice();
+    for (var k = copie.length - 1; k > 0; k--) {
+      var j = Math.floor(Math.random() * (k + 1));
+      var t = copie[k]; copie[k] = copie[j]; copie[j] = t;
+    }
+    return copie;
+  }
+
   function normaliser(texte) {
     return (texte || "").trim().toLowerCase()
       .normalize("NFD").replace(/[̀-ͯ]/g, "")
@@ -640,16 +650,23 @@
     var statuts = [];
     var carte = el("div", { class: "quiz-carte" });
     var choix = el("div", { class: "quiz-choix" });
-    CHOIX_QUIZ.forEach(function (c) { choix.appendChild(el("button", { type: "button", class: "bouton bouton-secondaire", "data-choix": c, text: c })); });
+    var questions = melanger(QUIZ);
     x.scene.appendChild(el("div", { class: "quiz" }, [carte, choix]));
 
+    /* Réponses dans un ordre différent à chaque question. */
+    function melangerChoix() {
+      choix.innerHTML = "";
+      melanger(CHOIX_QUIZ).forEach(function (c) { choix.appendChild(el("button", { type: "button", class: "bouton bouton-secondaire", "data-choix": c, text: c })); });
+    }
+    melangerChoix();
+
     function montrer(message, classe) {
-      var q = QUIZ[i];
+      var q = questions[i];
       carte.innerHTML = "";
       carte.appendChild(el("span", { class: "quiz-symbole", text: q.symbole }));
       carte.appendChild(el("strong", { class: "quiz-nom", text: q.nom }));
       x.panneau.innerHTML = "";
-      x.panneau.appendChild(el("p", { class: "n2-compteur", text: "Question " + (i + 1) + " sur " + QUIZ.length }));
+      x.panneau.appendChild(el("p", { class: "n2-compteur", text: "Question " + (i + 1) + " sur " + questions.length }));
       x.panneau.appendChild(el("p", { class: "n2-texte", text: "Qu'est-ce que c'est ? Choisissez la bonne réponse." }));
       x.panneau.appendChild(el("p", { class: "n2-message " + (classe || ""), role: "status", text: message || "" }));
     }
@@ -659,7 +676,7 @@
     choix.addEventListener("click", function (ev) {
       var b = ev.target.closest("[data-choix]");
       if (!b || attente) return;
-      var q = QUIZ[i];
+      var q = questions[i];
       if (b.getAttribute("data-choix") !== q.reponse) {
         erreurs += 1;
         montrer(erreurs >= 2 ? "Indice : " + q.explication : "Ce n'est pas ça. Regardez le nom et la fin du nom.", "erreur");
@@ -672,7 +689,7 @@
       setTimeout(function () {
         attente = false;
         i += 1;
-        if (i < QUIZ.length) { montrer(); return; }
+        if (i < questions.length) { melangerChoix(); montrer(); return; }
         choix.hidden = true;
         finExercice("n2-fichiers", x.panneau, bilanExercice(statuts), "Fichier, dossier, application : vous savez les reconnaître.");
       }, 1700);
@@ -821,13 +838,15 @@
       signaler("ouvrir");
     };
 
-    function nouveauDossier() {
+    /* sansRenommer : pour une démonstration (étape guidée), le dossier apparaît sans champ de saisie. */
+    function nouveauDossier(sansRenommer) {
       if (!dossierModifiable()) { toast("Ouvrez d'abord un dossier, par exemple Documents."); return; }
       var n = creer(nomLibre("Nouveau dossier", etat.courant), true, etat.courant);
       etat.selection = [n.id];
-      etat.renommage = n.id;
+      etat.renommage = sansRenommer ? null : n.id;
       signaler("nouveau");
     }
+    self.nouveauDossier = nouveauDossier;
 
     function renommer() {
       if (etat.selection.length !== 1) { toast("Cliquez d'abord une fois sur l'élément à renommer."); return; }
@@ -1039,6 +1058,18 @@
       }
     }
 
+    /* Met à jour la sélection affichée sans reconstruire la fenêtre : sinon le
+       premier clic remplace l'élément et le double-clic n'arrive jamais. */
+    function majSelection() {
+      $$(".ex-element", racine).forEach(function (e) {
+        e.classList.toggle("choisi", etat.selection.indexOf(e.getAttribute("data-id")) >= 0);
+      });
+      var barre = $(".ex-etat", racine);
+      var nb = $$(".ex-element", racine).length;
+      if (barre) barre.textContent = nb + " élément" + (nb > 1 ? "s" : "") +
+        (etat.selection.length ? " · " + etat.selection.length + " sélectionné" + (etat.selection.length > 1 ? "s" : "") : "");
+    }
+
     function fermerMenus() {
       $$(".ex-menu", racine).forEach(function (m) { m.hidden = true; });
     }
@@ -1084,17 +1115,72 @@
       fermerMenus();
       var lien = t.closest(".ex-lien, .ex-miette");
       if (lien) { self.ouvrir(lien.getAttribute("data-id")); return; }
+      if (lassoFini) { lassoFini = false; return; }
       var elt = t.closest(".ex-element");
       if (elt) {
         var id = elt.getAttribute("data-id");
         if (ev.ctrlKey || ev.metaKey) {
           var k = etat.selection.indexOf(id);
           if (k >= 0) etat.selection.splice(k, 1); else etat.selection.push(id);
+        } else if (ev.shiftKey && etat.selection.length) {
+          // Maj + clic : tout ce qui se trouve entre le dernier élément choisi et celui-ci.
+          var ids = $$(".ex-element", racine).map(function (e) { return e.getAttribute("data-id"); });
+          var a = ids.indexOf(etat.selection[etat.selection.length - 1]);
+          var b = ids.indexOf(id);
+          etat.selection = ids.slice(Math.min(a, b), Math.max(a, b) + 1);
         } else etat.selection = [id];
-        rendre();
+        majSelection();
         return;
       }
-      if (t.closest(".ex-contenu") && etat.selection.length) { etat.selection = []; rendre(); }
+      if (t.closest(".ex-contenu") && etat.selection.length) { etat.selection = []; majSelection(); }
+    });
+
+    /* Sélection à la souris : maintenir le clic dans un espace vide et tirer un cadre. */
+    var lasso = null;
+    var lassoFini = false;
+    racine.addEventListener("mousedown", function (ev) {
+      var contenu = ev.target.closest(".ex-contenu");
+      if (ev.button !== 0 || !contenu || ev.target.closest(".ex-element")) return;
+      ev.preventDefault();
+      fermerMenus();
+      var boite = el("div", { class: "ex-lasso" });
+      contenu.appendChild(boite);
+      lasso = {
+        contenu: contenu, boite: boite, x: ev.clientX, y: ev.clientY, bouge: false,
+        avant: ev.ctrlKey || ev.metaKey ? etat.selection.slice() : []
+      };
+      function suivre(e) {
+        var x1 = Math.min(lasso.x, e.clientX), x2 = Math.max(lasso.x, e.clientX);
+        var y1 = Math.min(lasso.y, e.clientY), y2 = Math.max(lasso.y, e.clientY);
+        if (x2 - x1 > 4 || y2 - y1 > 4) lasso.bouge = true;
+        var c = lasso.contenu.getBoundingClientRect();
+        boite.style.left = (x1 - c.left + lasso.contenu.scrollLeft) + "px";
+        boite.style.top = (y1 - c.top + lasso.contenu.scrollTop) + "px";
+        boite.style.width = (x2 - x1) + "px";
+        boite.style.height = (y2 - y1) + "px";
+        var pris = lasso.avant.slice();
+        $$(".ex-element", lasso.contenu).forEach(function (elt) {
+          var r = elt.getBoundingClientRect();
+          var touche = r.left < x2 && r.right > x1 && r.top < y2 && r.bottom > y1;
+          var id = elt.getAttribute("data-id");
+          if (touche && pris.indexOf(id) < 0) pris.push(id);
+        });
+        etat.selection = pris;
+        majSelection();
+      }
+      function lacher() {
+        document.removeEventListener("mousemove", suivre);
+        document.removeEventListener("mouseup", lacher);
+        boite.remove();
+        // Un vrai cadre a été tiré : le clic qui suit ne doit pas tout désélectionner.
+        lassoFini = lasso.bouge;
+        setTimeout(function () { lassoFini = false; }, 0);
+        if (!lasso.bouge && !lasso.avant.length) { etat.selection = []; majSelection(); }
+        lasso = null;
+        racine.focus();
+      }
+      document.addEventListener("mousemove", suivre);
+      document.addEventListener("mouseup", lacher);
     });
 
     racine.addEventListener("dblclick", function (ev) {
@@ -1161,12 +1247,14 @@
     });
 
     /* Glisser-déposer : sur un dossier du contenu ou du volet de navigation. */
+    var glisses = [];
     racine.addEventListener("dragstart", function (ev) {
       var elt = ev.target.closest(".ex-element");
       if (!elt) return;
       var id = elt.getAttribute("data-id");
-      if (etat.selection.indexOf(id) < 0) etat.selection = [id];
-      ev.dataTransfer.setData("text/plain", etat.selection.join(","));
+      if (etat.selection.indexOf(id) < 0) { etat.selection = [id]; majSelection(); }
+      glisses = etat.selection.slice();
+      ev.dataTransfer.setData("text/plain", glisses.join(","));
       ev.dataTransfer.effectAllowed = "move";
     });
     function cibleDepot(ev) {
@@ -1188,9 +1276,11 @@
       var c = cibleDepot(ev);
       if (!c) return;
       ev.preventDefault();
-      var ids = (ev.dataTransfer.getData("text/plain") || "").split(",").filter(function (id) { return noeuds[id]; });
+      var ids = (ev.dataTransfer.getData("text/plain") || glisses.join(",")).split(",").filter(function (id) { return noeuds[id]; });
+      glisses = [];
       deplacer(ids, c.getAttribute("data-dossier"));
     });
+    racine.addEventListener("dragend", function () { glisses = []; });
 
     rendre();
   }
@@ -1223,7 +1313,8 @@
         { texte: "En haut à droite, cliquez dans la barre de recherche.", cible: ".ex-recherche",
           explication: "La recherche retrouve un fichier par son nom." },
         { texte: "La barre d'outils, sous le titre : cliquez sur « Nouveau dossier ».", cible: ".ex-outil-nouveau",
-          explication: "Créer, couper, copier, coller, renommer, supprimer : le clic droit propose les mêmes choix." },
+          apres: function () { ex.nouveauDossier(true); },
+          explication: "Un nouveau dossier est apparu. Créer, couper, copier, coller, renommer, supprimer : le clic droit propose les mêmes choix." },
         { texte: "Cliquez sur « Accès rapide », en haut du volet de gauche.", cible: ".ex-titre-acces",
           explication: "L'accès rapide garde vos dossiers les plus utilisés." },
         { texte: "Tout en bas du volet, cliquez sur la « Corbeille ».", cible: '.ex-volet [data-id="corbeille"]',

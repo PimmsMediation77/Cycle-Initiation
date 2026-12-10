@@ -123,7 +123,8 @@ body.sur-limbo .barre-limbo { padding-right: 110px; }
 .conum-item[hidden] { display: none; }
 .conum-alerte { color: var(--pimms-noir); background: #fff0f6; margin-top: 4px; }
 .conum-alerte:hover { background: #ffe0ee; }
-.conum-version { margin: 6px 12px 2px; font-size: .75rem; color: var(--texte-doux); }
+.conum-version { display: block; margin: 6px 12px 2px; font-size: .75rem; color: var(--texte-doux); }
+a.conum-version:hover { color: var(--texte); }
 
 /* Écrans CoNum : bouton pour revenir à l'atelier en cours. */
 .retour-atelier { position: fixed; top: 10px; left: 12px; z-index: 6; }
@@ -316,7 +317,7 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
 .n2-exercice { display: flex; flex-direction: column; gap: 16px; }
 .n2-consigne {
   position: sticky; top: 8px; z-index: 5;
-  background: var(--carte); border: 3px solid var(--pimms-vert); border-radius: 16px;
+  background: var(--carte); border: 3px solid var(--pimms-vert); border-left-width: 12px; border-radius: 16px;
   padding: 14px 20px; box-shadow: var(--ombre);
 }
 .n2-consigne.fini { text-align: center; background: var(--pimms-menthe); }
@@ -346,8 +347,10 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
 /* ---------- Bureau Windows ---------- */
 .bureau-fond {
   position: relative; height: 520px; border-radius: 14px; overflow: hidden;
-  background: linear-gradient(135deg, #1e4fa8 0%, #3c7fd8 55%, #8cc4f2 100%);
-  border: 3px solid #1a1a1a;
+  /* Fond d'écran aux couleurs Pimms (le fond d'un vrai bureau se choisit). */
+  background: url("assets/symbole-pimms.png") no-repeat 72% 42% / 150px auto,
+    linear-gradient(135deg, #1f8a45 0%, var(--pimms-vert) 50%, var(--pimms-menthe) 100%);
+  border: 3px solid var(--pimms-noir);
 }
 .b-icones { position: absolute; top: 12px; left: 12px; bottom: 60px; display: flex; flex-direction: column; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
 .b-icone {
@@ -361,11 +364,11 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
   position: absolute; left: 0; right: 0; bottom: 0; height: 52px;
   background: rgba(235, 238, 243, .96); display: flex; align-items: center; gap: 6px; padding: 0 8px;
 }
-.b-demarrer { font-size: 1.7rem; color: #1e63d6; padding: 0 10px; cursor: pointer; border-radius: 6px; }
+.b-demarrer { font-size: 1.7rem; color: var(--pimms-bleu); padding: 0 10px; cursor: pointer; border-radius: 6px; }
 .b-recherche-barre { background: #fff; border: 1px solid #ccd; border-radius: 18px; padding: 4px 16px; font-size: .85rem; color: #666; min-width: 170px; }
 .b-tache { font-size: 1.3rem; padding: 4px 10px; border-radius: 6px; }
 .b-tache:hover, .b-demarrer:hover { background: rgba(0,0,0,.08); }
-.b-tache-lettre { font-size: .9rem; border-bottom: 3px solid #1e63d6; }
+.b-tache-lettre { font-size: .9rem; border-bottom: 3px solid var(--pimms-vert); }
 .b-horloge { margin-left: auto; font-size: .85rem; padding-right: 8px; }
 .b-menu-demarrer {
   position: absolute; left: 10px; bottom: 60px; width: 320px; padding: 14px;
@@ -408,7 +411,7 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
 .asso-pose { font-weight: 600; color: var(--ok); }
 
 /* ---------- Navigateur ---------- */
-.nav-fenetre { position: relative; border: 3px solid #1a1a1a; border-radius: 12px; overflow: hidden; background: #fff; }
+.nav-fenetre { position: relative; border: 3px solid var(--pimms-noir); border-radius: 12px; overflow: hidden; background: #fff; }
 .nav-onglets { display: flex; align-items: flex-end; gap: 2px; background: #dfe3e8; padding: 6px 0 0 8px; }
 .nav-onglet {
   display: flex; align-items: center; gap: 8px; padding: 6px 12px; min-width: 170px; max-width: 220px;
@@ -509,7 +512,10 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
 .ex-lien:hover { background: #eef1f5; }
 .ex-lien.actif { background: #dde7ff; font-weight: 600; }
 .ex-lien.survol, .ex-element.survol { outline: 3px dashed var(--pimms-vert); background: var(--pimms-menthe); }
-.ex-contenu { padding: 8px; align-content: start; }
+.ex-contenu { position: relative; padding: 8px; align-content: start; }
+/* En liste, les lignes laissent un espace vide à droite pour tirer un cadre de sélection. */
+.ex-contenu.liste .ex-element { width: min(100%, 360px); }
+.ex-lasso { position: absolute; z-index: 3; pointer-events: none; border: 1px solid var(--pimms-bleu); background: rgba(92, 138, 255, .18); }
 .ex-contenu.liste { display: flex; flex-direction: column; gap: 2px; }
 .ex-contenu.icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .ex-element { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid transparent; border-radius: 6px; cursor: default; }
