@@ -1,18 +1,22 @@
 #!/usr/bin/env node
 /**
  * npm run "do rel" : publication d'une nouvelle version.
- * Adapté de scripts/release.mjs d'Outil Stats, sans notes utilisateur ni base de données.
+ * Adapté de scripts/release.mjs d'Outil Stats, sans base de données.
  *
  * 1. Vérifie le dépôt Git (branche main, à jour avec origin) ; propose de commiter
  *    les modifications en cours avec les mêmes contrôles que « do commit »
  * 2. Lance npm test (contrôle de l'app)
- * 3. Exécute commit-and-tag-version : numéro de version (package.json et app/index.html),
- *    CHANGELOG.md, commit « chore(release) » et tag
- * 4. Pousse vers origin (tags inclus)
- * 5. Suit la publication GitHub Pages si gh est disponible
+ * 3. Demande la note de version pour les CoNum (obligatoire) : un résumé et des points clés
+ * 4. Exécute commit-and-tag-version : numéro de version (package.json, app/index.html,
+ *    app/releases/), CHANGELOG.md, notes de version (scripts/update-release-artifacts.mjs,
+ *    page « Nouveautés » app/releases/), commit « chore(release) » et tag
+ * 5. Pousse vers origin (tags inclus)
+ * 6. Suit la publication GitHub Pages si gh est disponible
  *
  * Options :
  *   --release-as patch|minor|major|x.y.z   forcer le type de version
+ *   --notes-file <fichier.json>            note de version : { "resume": "…", "points": ["…"] }
+ *                                          (modèle : scripts/release-notes/exemple.json)
  *   -y, --yes                              répondre oui à toutes les questions
  *   --no-push                              ne pas pousser (version locale seulement)
  *   --skip-tests                           ne pas lancer npm test
@@ -20,7 +24,8 @@
  */
 
 import { execSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import path from "node:path";
@@ -37,6 +42,7 @@ const flags = {
   noPush: args.includes("--no-push"),
   skipTests: args.includes("--skip-tests"),
   releaseAs: getArgValue("--release-as"),
+  notesFile: getArgValue("--notes-file"),
 };
 
 function getArgValue(name) {
@@ -177,7 +183,49 @@ function hasTags() {
   }
 }
 
-function runVersioning() {
+/* Note de version pour les CoNum : lue dans --notes-file, sinon demandée. Obligatoire. */
+function verifierNote(note, origine) {
+  const resume = String(note?.resume || "").trim();
+  const points = (Array.isArray(note?.points) ? note.points : []).map((p) => String(p).trim()).filter(Boolean);
+  if (!resume) fail(`Note de version sans résumé (${origine}).`);
+  if (!points.length) fail(`Note de version sans point clé (${origine}).`);
+  return { resume, points };
+}
+
+async function demanderNote() {
+  logStep("Note de version (affichée dans « Nouveautés » pour les CoNum)");
+  if (flags.notesFile) {
+    const fichier = path.resolve(ROOT, flags.notesFile);
+    if (!existsSync(fichier)) fail(`Fichier de note introuvable : ${fichier}`);
+    let note;
+    try { note = JSON.parse(readFileSync(fichier, "utf8")); } catch { fail(`Note illisible (JSON attendu) : ${fichier}`); }
+    const ok = verifierNote(note, flags.notesFile);
+    logInfo(`Résumé : ${ok.resume}`);
+    for (const p of ok.points) logInfo(`• ${p}`);
+    return ok;
+  }
+  if (flags.yes || flags.dryRun) {
+    if (flags.dryRun) { logInfo("(dry-run) la note serait demandée ici"); return null; }
+    fail('Avec -y, donnez la note avec --notes-file <fichier.json> (modèle : scripts/release-notes/exemple.json).');
+  }
+  const rl = createInterface({ input, output });
+  const resume = (await rl.question("Résumé en une phrase, pour les CoNum : ")).trim();
+  const points = [];
+  console.log("Points clés, un par ligne (ligne vide pour terminer) :");
+  for (;;) {
+    const ligne = (await rl.question("  • ")).trim();
+    if (!ligne) break;
+    points.push(ligne);
+  }
+  rl.close();
+  return verifierNote({ resume, points }, "saisie");
+}
+
+function runVersioning(note) {
+  // La note passe par un fichier temporaire, lu par scripts/update-release-artifacts.mjs (postchangelog).
+  const fichierNote = path.join(os.tmpdir(), `cycle-note-${process.pid}.json`);
+  writeFileSync(fichierNote, JSON.stringify(note), "utf8");
+  process.env.RELEASE_NOTES_FILE = fichierNote;
   // Première version : on garde le numéro de package.json au lieu de l'augmenter.
   const options = flags.releaseAs ? `--release-as ${flags.releaseAs}` : hasTags() ? "" : "--first-release";
   run(`npx commit-and-tag-version ${options}`.trim());
@@ -235,6 +283,7 @@ async function main() {
 
   const remote = await checkGitState();
   runTests();
+  const note = await demanderNote();
 
   if (flags.dryRun) {
     logOk("Dry-run terminé : rien n'a été modifié");
@@ -245,7 +294,7 @@ async function main() {
     return;
   }
 
-  runVersioning();
+  runVersioning(note);
   const version = currentVersion();
 
   if (remote && !flags.noPush) {

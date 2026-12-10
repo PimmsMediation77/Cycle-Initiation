@@ -1,0 +1,7 @@
+{
+  "resume": "Une phrase qui dit aux CoNum ce qui change pour eux.",
+  "points": [
+    "Un point clé par changement visible, en mots simples.",
+    "Pas de détails techniques : ils sont ajoutés tout seuls depuis les commits."
+  ]
+}

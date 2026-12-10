@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nouveautés - Cycle d'initiation</title>
+<link rel="icon" type="image/png" href="../assets/symbole-pimms.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<!-- Charte Pimms : mêmes couleurs, police et boutons que l'app. -->
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { overflow: auto; }
+  .notes { max-width: 860px; margin: 0 auto; padding: 32px 20px 48px; }
+  .notes .logo { margin: 0 0 12px; }
+  .notes-entete a { text-decoration: none; }
+  .notes-entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  .notes-entete h1 { margin: 0; }
+  .version {
+    background: var(--carte); border: 2px solid var(--bord); border-left: 12px solid var(--pimms-vert);
+    border-radius: 16px; padding: 18px 22px; margin-bottom: 16px; box-shadow: var(--ombre);
+  }
+  .version.correctif { border-left-color: var(--pimms-bleu); }
+  .version-haut { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .version h2 { margin: 0; font-size: 1.3rem; }
+  .version-date { color: var(--texte-doux); font-size: .9rem; font-weight: 400; }
+  .pastille { border-radius: 999px; padding: 2px 12px; font-size: .8rem; font-weight: 600; background: var(--pimms-menthe); }
+  .version.correctif .pastille { background: var(--bleu-clair); }
+  .resume { margin: 10px 0 4px; font-weight: 600; }
+  .points { margin: 6px 0 0; padding-left: 22px; }
+  .points li { margin: 4px 0; }
+  .details { margin-top: 12px; font-size: .85rem; color: var(--texte-doux); }
+  .details summary { cursor: pointer; font-weight: 600; color: var(--texte); }
+  .details ul { margin: 8px 0 0; padding-left: 20px; }
+  .hash { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; }
+  .vide { color: var(--texte-doux); }
+</style>
+<script defer src="releases.js"></script>
+<script defer>
+  "use strict";
+  function echapper(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;" }[c];
+    });
+  }
+  function dateLisible(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return iso || "";
+    return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso + "T00:00:00"));
+  }
+  var TYPES = { major: "Grande nouveauté", minor: "Nouveautés", patch: "Corrections", initial: "Première version" };
+
+  window.addEventListener("DOMContentLoaded", function () {
+    var zone = document.getElementById("liste");
+    var donnees = window.RELEASES_DATA || { releases: [] };
+    var versions = Array.isArray(donnees.releases) ? donnees.releases : [];
+    if (!versions.length) { zone.innerHTML = '<p class="vide">Aucune version publiée pour le moment.</p>'; return; }
+    zone.innerHTML = versions.map(function (v) {
+      var points = (v.points || []).map(function (p) { return "<li>" + echapper(p) + "</li>"; }).join("");
+      var elements = (v.elements || []).map(function (e) {
+        return "<li>" + echapper(e.typeLabel) + " : " + echapper(e.description) + ' <span class="hash">' + echapper(e.hash) + "</span></li>";
+      }).join("");
+      return '<article class="version' + (v.releaseType === "patch" ? " correctif" : "") + '">' +
+        '<div class="version-haut"><h2>Version ' + echapper(v.version) + ' <span class="version-date">· ' + echapper(dateLisible(v.date)) + "</span></h2>" +
+        '<span class="pastille">' + echapper(TYPES[v.releaseType] || "Version") + "</span></div>" +
+        (v.resume ? '<p class="resume">' + echapper(v.resume) + "</p>" : "") +
+        (points ? '<ul class="points">' + points + "</ul>" : "") +
+        (elements ? '<details class="details"><summary>Détails techniques</summary><ul>' + elements + "</ul></details>" : "") +
+        "</article>";
+    }).join("");
+  });
+</script>
+</head>
+<body>
+<main class="notes">
+  <img src="../assets/logo-pimms77.png" alt="Pimms Médiation 77 Melun" class="logo">
+  <div class="notes-entete">
+    <h1>Nouveautés du cycle d'initiation</h1>
+    <a class="bouton bouton-secondaire bouton-petit" href="../index.html">← Retour à l'application</a>
+  </div>
+  <section id="liste" aria-live="polite"></section>
+</main>
+</body>
+</html>
