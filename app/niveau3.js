@@ -9,6 +9,7 @@
   var O = N2.outils;
   var $ = O.$, $$ = O.$$, el = O.el, melanger = O.melanger, normaliser = O.normaliser;
   var bilanExercice = O.bilanExercice, finExercice = O.finExercice, preparer = O.preparer;
+  var association = O.association;
   function api() { return O.api(); }
 
   /* Ordre et titres des écrans du niveau 3. */
@@ -895,61 +896,11 @@
   ];
 
   function ecranCourrier() {
-    var x = preparer("n3-courrier");
-    var choisi = null;
-    var statuts = {};
-    var erreurs = {};
-    var mots = el("div", { class: "asso-mots" });
-    melanger(ASSOCIATIONS).forEach(function (a) {
-      mots.appendChild(el("button", { type: "button", class: "asso-mot", "data-mot": a.mot, text: a.mot }));
-    });
-    var cases = el("div", { class: "asso-cases" });
-    CASES.forEach(function (c) {
-      cases.appendChild(el("button", { type: "button", class: "asso-case", "data-case": c.id }, [
-        el("strong", { text: c.titre }), el("span", { class: "asso-pose" })
-      ]));
-    });
-    x.scene.appendChild(el("div", { class: "asso" }, [mots, cases]));
-
-    function message(texte, classe) {
-      x.panneau.innerHTML = "";
-      x.panneau.appendChild(el("p", { class: "n2-texte", text: "Un mail, c'est comme une lettre. Cliquez sur un mot, puis sur ce qui lui correspond dans le courrier papier." }));
-      x.panneau.appendChild(el("p", { class: "n2-message " + (classe || ""), role: "status", text: texte || "" }));
-    }
-    message();
-
-    x.scene.addEventListener("click", function (ev) {
-      var mot = ev.target.closest(".asso-mot");
-      var kase = ev.target.closest(".asso-case");
-      if (mot && !mot.disabled) {
-        $$(".asso-mot", x.scene).forEach(function (m) { m.classList.toggle("choisi", m === mot); });
-        choisi = mot.getAttribute("data-mot");
-        message("« " + choisi + " » : maintenant, cliquez sur sa case.");
-        return;
-      }
-      if (!kase || kase.classList.contains("ok")) return;
-      if (!choisi) { message("Cliquez d'abord sur un mot.", "erreur"); return; }
-      var a = ASSOCIATIONS.filter(function (z) { return z.mot === choisi; })[0];
-      if (kase.getAttribute("data-case") !== a.case) {
-        erreurs[a.mot] = (erreurs[a.mot] || 0) + 1;
-        message("Pas tout à fait. Pensez à une lettre envoyée par la poste, puis réessayez.", "erreur");
-        return;
-      }
-      statuts[a.mot] = erreurs[a.mot] ? "aide" : "premier";
-      $(".asso-pose", kase).textContent = a.mot;
-      kase.classList.add("ok");
-      var bouton = $('.asso-mot[data-mot="' + a.mot + '"]', x.scene);
-      bouton.disabled = true;
-      bouton.classList.remove("choisi");
-      choisi = null;
-      message("✓ " + a.explication, "ok");
-      if (Object.keys(statuts).length === ASSOCIATIONS.length) {
-        setTimeout(function () {
-          finExercice("n3-courrier", x.panneau,
-            bilanExercice(ASSOCIATIONS.map(function (z) { return statuts[z.mot]; })),
-            "Adresse, objet, pièce jointe, boîte de réception : c'est retenu !");
-        }, 2000);
-      }
+    association(preparer("n3-courrier"), {
+      ecran: "n3-courrier", paires: ASSOCIATIONS, cases: CASES,
+      consigne: "Un mail, c'est comme une lettre. Glissez chaque mot sur ce qui lui correspond dans le courrier papier.",
+      erreur: "Pas tout à fait. Pensez à une lettre envoyée par la poste, puis réessayez.",
+      texteFin: "Adresse, objet, pièce jointe, boîte de réception : c'est retenu !"
     });
   }
 

@@ -421,17 +421,17 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
 .asso { display: flex; flex-direction: column; gap: 18px; }
 .asso-mots { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .asso-mot {
-  font: inherit; font-weight: 600; cursor: pointer; padding: 12px 22px; border-radius: 999px;
+  font-weight: 600; cursor: grab; padding: 12px 22px; text-align: center; border-radius: 999px;
   border: 2px solid var(--pimms-bleu); background: var(--bleu-clair); color: var(--texte);
 }
 .asso-mot.choisi { background: var(--pimms-bleu); color: #fff; }
-.asso-mot:disabled { opacity: .35; cursor: default; }
+.asso-mot.pose { opacity: .35; cursor: default; }
 .asso-cases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .asso-case {
-  font: inherit; cursor: pointer; min-height: 110px; border-radius: 14px; border: 3px dashed var(--bord);
+  text-align: center; min-height: 110px; border-radius: 14px; border: 3px dashed var(--bord);
   background: var(--carte); color: var(--texte); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px;
 }
-.asso-case:hover { border-color: var(--pimms-bleu); }
+.asso-case.survol { border-color: var(--pimms-vert); background: var(--pimms-menthe); }
 .asso-case.ok { border-style: solid; border-color: var(--pimms-vert); background: var(--pimms-menthe); }
 .asso-pose { font-weight: 600; color: var(--ok); }
 
@@ -575,8 +575,20 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
 .glisser-gestes li { counter-increment: geste; background: var(--carte); border: 2px solid var(--bord); border-radius: 14px; padding: 12px 14px; }
 .glisser-gestes strong { display: block; }
 .glisser-gestes strong::before { content: counter(geste) ". "; }
-/* Dans cet exercice, on ne range qu'en glissant : pas de barre d'outils (couper, coller…). */
-.n2-glisser .ex-outils { display: none; }
+/* L'explorateur simulé déguisé en bureau : il ne reste que les icônes et la corbeille. */
+.n2-glisser .bureau-fond { height: 400px; }
+.n2-glisser .ex-fenetre { position: absolute; inset: 0 0 52px; border: 0; background: transparent; outline: none; }
+.n2-glisser .ex-titre, .n2-glisser .ex-outils, .n2-glisser .ex-navigation, .n2-glisser .ex-etat,
+.n2-glisser .ex-volet > :not([data-id="corbeille"]) { display: none; }
+.n2-glisser .ex-corps { grid-template-columns: 130px 1fr; }
+.n2-glisser .ex-volet { border: 0; background: transparent; padding: 8px; }
+.n2-glisser .ex-contenu.icones { grid-template-columns: repeat(auto-fill, 130px); }
+.n2-glisser .ex-lien { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border: 1px solid transparent; }
+.n2-glisser .ex-lien span:first-child { font-size: 3.2rem; line-height: 1.1; }
+.n2-glisser .ex-lien, .n2-glisser .ex-element { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.n2-glisser .ex-lien:hover, .n2-glisser .ex-element:hover { background: rgba(255,255,255,.18); }
+.n2-glisser .ex-element.choisi { background: rgba(255,255,255,.3); }
+.n2-glisser .ex-lien.survol, .n2-glisser .ex-element.survol { background: var(--pimms-menthe); color: var(--texte); text-shadow: none; }
 @media (max-width: 760px) { .glisser-gestes { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .glisser-fichier { animation: none; } }
 

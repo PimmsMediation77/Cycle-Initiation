@@ -110,70 +110,6 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Jeu d'association (comme « À quoi sert un mail »)                    */
-  /* ------------------------------------------------------------------ */
-
-  /* o : { ecran, paires: [{ mot, case, explication }], cases: [{ id, titre }], consigne,
-     erreur, texteFin } */
-  function association(x, o) {
-    var choisi = null;
-    var statuts = {};
-    var erreurs = {};
-    var mots = el("div", { class: "asso-mots" });
-    melanger(o.paires.map(function (p, i) { return i; })).forEach(function (i) {
-      mots.appendChild(el("button", { type: "button", class: "asso-mot", "data-i": String(i), text: o.paires[i].mot }));
-    });
-    var cases = el("div", { class: "asso-cases" });
-    o.cases.forEach(function (c) {
-      cases.appendChild(el("button", { type: "button", class: "asso-case", "data-case": c.id }, [
-        el("strong", { text: c.titre }), el("span", { class: "asso-pose" })
-      ]));
-    });
-    x.scene.appendChild(el("div", { class: "asso n4-asso" }, [mots, cases]));
-
-    function message(texte, classe) {
-      x.panneau.innerHTML = "";
-      x.panneau.appendChild(el("p", { class: "n2-texte", text: o.consigne }));
-      x.panneau.appendChild(el("p", { class: "n2-message " + (classe || ""), role: "status", text: texte || "" }));
-    }
-    message();
-
-    x.scene.addEventListener("click", function (ev) {
-      var mot = ev.target.closest(".asso-mot");
-      var kase = ev.target.closest(".asso-case");
-      if (mot && !mot.disabled) {
-        $$(".asso-mot", x.scene).forEach(function (m) { m.classList.toggle("choisi", m === mot); });
-        choisi = Number(mot.getAttribute("data-i"));
-        message("Maintenant, cliquez sur sa case.");
-        return;
-      }
-      if (!kase || kase.classList.contains("ok")) return;
-      if (choisi === null) { message("Cliquez d'abord sur une phrase.", "erreur"); return; }
-      var a = o.paires[choisi];
-      if (kase.getAttribute("data-case") !== a.case) {
-        erreurs[choisi] = (erreurs[choisi] || 0) + 1;
-        message(o.erreur, "erreur");
-        return;
-      }
-      statuts[choisi] = erreurs[choisi] ? "aide" : "premier";
-      $(".asso-pose", kase).textContent = a.mot;
-      kase.classList.add("ok");
-      var bouton = $('.asso-mot[data-i="' + choisi + '"]', x.scene);
-      bouton.disabled = true;
-      bouton.classList.remove("choisi");
-      choisi = null;
-      message("✓ " + a.explication, "ok");
-      if (Object.keys(statuts).length === o.paires.length) {
-        setTimeout(function () {
-          if (!x.scene.isConnected) return;
-          finExercice(o.ecran, x.panneau,
-            bilanExercice(o.paires.map(function (p, i) { return statuts[i]; })), o.texteFin);
-        }, 2200);
-      }
-    });
-  }
-
-  /* ------------------------------------------------------------------ */
   /* 2. Fake news : les signes qui doivent faire douter                   */
   /* ------------------------------------------------------------------ */
 
@@ -313,9 +249,9 @@
 
   function ecranArnaqueur() {
     var x = preparer("n4-arnaqueur");
-    association(x, {
-      ecran: "n4-arnaqueur", paires: LEVIERS, cases: CASES_LEVIERS,
-      consigne: "Comment l'arnaqueur vous met-il sous pression ? Cliquez sur une phrase, puis sur sa case.",
+    O.association(x, {
+      ecran: "n4-arnaqueur", classe: "n4-asso", paires: LEVIERS, cases: CASES_LEVIERS,
+      consigne: "Comment l'arnaqueur vous met-il sous pression ? Glissez chaque phrase sur sa case.",
       erreur: "Pas tout à fait. Que ressent-on en lisant cette phrase ? Réessayez.",
       texteFin: "L'urgence, la peur, la récompense, la fausse autorité, la demande inhabituelle : vous les reconnaissez."
     });

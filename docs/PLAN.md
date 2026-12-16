@@ -178,28 +178,29 @@ Partie A, le bureau et internet (environ 25 min)
 2. **Le bureau** (5 min) : fausse capture de Windows, consignes à cliquer
    (corbeille, barre des tâches, menu Démarrer, une application, un
    fichier), puis une fenêtre à réduire, mettre en plein écran et fermer.
-3. **Internet, c'est une bibliothèque** (5 min) : écran de présentation
+3. **Glisser-déposer** (5 min, ajouté le 16 décembre 2026) : le geste expliqué
+   en 4 temps (pointer, appuyer et garder, glisser, relâcher) avec une petite
+   animation, puis 3 fichiers à glisser sur le faux bureau : dossier
+   « Factures », dossier « Photos », corbeille. Un fichier mal déposé revient
+   à sa place. Cet écran reste **avant** le premier jeu d'association : les
+   trois jeux (ateliers 2, 3 et 4) se font en glissant le mot sur sa case.
+4. **Internet, c'est une bibliothèque** (5 min) : écran de présentation
    (site = livre, page web = page, navigateur = libraire, moteur de
    recherche = catalogue, internet = l'accès), puis jeu d'association
    (Google, Edge, ameli.fr à ranger dans la bonne case).
-4. **La fenêtre du navigateur** (5 min) : fausse fenêtre, consignes à cliquer
+5. **La fenêtre du navigateur** (5 min) : fausse fenêtre, consignes à cliquer
    (retour, avance, actualiser, barre d'adresse, onglets, favoris, options).
-5. **Faire une recherche** (8 min) : taper « pimms77 » dans la fausse barre,
+6. **Faire une recherche** (8 min) : taper « pimms77 » dans la fausse barre,
    trouver le vrai site parmi des résultats trompeurs (logo, nom, adresse),
    l'ajouter aux favoris (étoile).
 
 Partie B, l'explorateur (environ 30 min)
-6. **Fichier, dossier, application** (5 min) : écran de présentation, puis
+7. **Fichier, dossier, application** (5 min) : écran de présentation, puis
    quiz sur des icônes (fichier ou dossier ? image, document, vidéo ou
    musique ?).
-7. **Se repérer dans l'explorateur** (5 min) : faux explorateur, consignes à
+8. **Se repérer dans l'explorateur** (5 min) : faux explorateur, consignes à
    cliquer (volet de navigation, barre d'adresse, recherche, barre d'outils,
    accès rapide).
-8. **Glisser-déposer** (5 min, ajouté le 16 décembre 2026) : le geste expliqué
-   en 4 temps (pointer, appuyer et garder, glisser, relâcher) avec une petite
-   animation, puis 3 fichiers à glisser : sur un dossier, sur le volet de
-   gauche, sur la corbeille. Seul le glisser-déposer est possible sur cet
-   écran ; un fichier mal déposé revient à sa place.
 9. **Missions dans l'explorateur simulé** (15 min), guidées une par une :
    créer un dossier « Mes papiers » dans Documents, y déplacer
    `facture.pdf` (glisser, ou couper / coller), renommer un fichier,

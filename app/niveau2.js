@@ -45,25 +45,25 @@
 
   /* Ordre des écrans du niveau 2. */
   var SUITE = {
-    "n2-bureau": "n2-internet",
+    "n2-bureau": "n2-glisser",
+    "n2-glisser": "n2-internet",
     "n2-internet": "n2-navigateur",
     "n2-navigateur": "n2-recherche",
     "n2-recherche": "n2-fichiers",
     "n2-fichiers": "n2-explorateur",
-    "n2-explorateur": "n2-glisser",
-    "n2-glisser": "n2-missions",
+    "n2-explorateur": "n2-missions",
     "n2-missions": "n2-controle"
   };
 
   /* Titres des écrans, pour les boutons « écran précédent / suivant ». */
   var TITRES = {
     "n2-bureau": "Le bureau",
+    "n2-glisser": "Glisser-déposer",
     "n2-internet": "Internet",
     "n2-navigateur": "Le navigateur",
     "n2-recherche": "La recherche",
     "n2-fichiers": "Fichier, dossier, application",
     "n2-explorateur": "L'explorateur",
-    "n2-glisser": "Glisser-déposer",
     "n2-missions": "Ranger ses fichiers",
     "n2-controle": "Petit contrôle"
   };
@@ -440,7 +440,241 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 3. Internet, c'est une bibliothèque                                  */
+  /* 3. Glisser-déposer                                                   */
+  /* ------------------------------------------------------------------ */
+
+  /* Sur le faux bureau : l'explorateur n'est présenté que plus tard. Cet écran passe avant le
+     premier jeu d'association, qui se fait en glissant.
+     cible : nom d'un dossier du bureau, ou « corbeille ». */
+  var GLISSERS = [
+    { fichier: "facture.pdf", cible: "Factures", texte: "Glissez « facture.pdf » sur le dossier « Factures ».",
+      explication: "La facture est rangée dans le dossier « Factures »." },
+    { fichier: "plage.jpg", cible: "Photos", texte: "Glissez la photo « plage.jpg » sur le dossier « Photos ».",
+      explication: "La photo est rangée avec les autres, dans le dossier « Photos »." },
+    { fichier: "vieux-brouillon.txt", cible: "corbeille", texte: "Glissez « vieux-brouillon.txt » sur la « Corbeille », à gauche.",
+      explication: "Déposer un fichier sur la corbeille, c'est le supprimer." }
+  ];
+
+  function ecranGlisser() {
+    var x = preparer("n2-glisser");
+    var i = 0;
+    var erreurs = 0;
+    var statuts = [];
+    var attente = false;
+    var depose = false;
+    var ex = new Explorateur({
+      depart: "bureau",
+      contenu: { bureau: ["Factures/", "Photos/", "facture.pdf", "plage.jpg", "vieux-brouillon.txt"] }
+    });
+    // L'explorateur simulé sert de bureau : grandes icônes, et seule la corbeille reste du volet (CSS).
+    ex.etat.affichage = "icones";
+    ex.ouvrir("bureau");
+    x.scene.classList.add("n2-glisser");
+    x.scene.appendChild(el("div", { class: "bureau-fond" }, [
+      ex.element,
+      el("div", { class: "b-barre", "aria-hidden": "true" }, [
+        el("span", { class: "b-demarrer", text: "⊞" }),
+        el("span", { class: "b-recherche-barre", text: "🔍 Rechercher" }),
+        el("span", { class: "b-tache", text: "🌐" }),
+        el("span", { class: "b-tache", text: "📁" }),
+        el("span", { class: "b-horloge", text: "10:30" })
+      ])
+    ]));
+
+    function fichier() { return ex.chercher(GLISSERS[i].fichier); }
+    function idCible() {
+      var d = dossierNomme(ex, GLISSERS[i].cible);
+      return d ? d.id : GLISSERS[i].cible;
+    }
+
+    /* Remet sur le bureau les dossiers et les fichiers des étapes à partir de `debut`. */
+    function remettre(debut) {
+      ["Factures", "Photos"].concat(GLISSERS.slice(debut).map(function (g) { return g.fichier; }))
+        .forEach(function (nom) { ex.chercher(nom).parent = "bureau"; });
+      ex.ouvrir("bureau");
+    }
+
+    function panneau(message, classe) {
+      x.panneau.innerHTML = "";
+      x.panneau.appendChild(el("p", { class: "n2-compteur", text: "Étape " + (i + 1) + " sur " + GLISSERS.length }));
+      x.panneau.appendChild(el("p", { class: "n2-texte", text: GLISSERS[i].texte }));
+      x.panneau.appendChild(el("p", { class: "n2-message " + (classe || ""), role: "status", text: message || "" }));
+      if (attente) return;
+      var passer = el("button", { type: "button", class: "bouton bouton-secondaire bouton-petit", text: "Passer cette consigne →" });
+      passer.addEventListener("click", function () {
+        statuts.push("passe");
+        fichier().parent = idCible(); // la suite s'affiche comme si c'était fait
+        ex.ouvrir("bureau");
+        suivant("Consigne passée.");
+      });
+      x.panneau.appendChild(el("div", { class: "n2-pas" }, [passer]));
+    }
+
+    function suivant(message) {
+      i += 1;
+      erreurs = 0;
+      attente = false;
+      if (i >= GLISSERS.length) {
+        finExercice("n2-glisser", x.panneau, bilanExercice(statuts), "Vous savez glisser-déposer un fichier.");
+        return;
+      }
+      panneau(message);
+    }
+
+    /* Après deux erreurs, le fichier à prendre et l'endroit où le déposer clignotent. */
+    function erreur(message) {
+      erreurs += 1;
+      if (erreurs >= 2) {
+        [fichier().id, idCible()].forEach(function (id) {
+          var c = $('[data-id="' + id + '"].ex-element, [data-id="' + id + '"].ex-lien', x.scene);
+          if (c) c.classList.add("n2-indice");
+        });
+        message += " Regardez ce qui clignote.";
+      }
+      panneau(message, "erreur");
+    }
+
+    x.scene.addEventListener("dragstart", function (ev) {
+      depose = false;
+      if (attente || i >= GLISSERS.length) { ev.preventDefault(); ev.stopPropagation(); }
+    }, true);
+
+    /* L'explorateur a déjà déplacé ce qui a été déposé : on vérifie, et on remet en place si besoin. */
+    x.scene.addEventListener("drop", function (ev) {
+      if (!ev.defaultPrevented || attente || i >= GLISSERS.length) return;
+      depose = true;
+      if (fichier().parent === idCible()) {
+        // Plusieurs fichiers glissés ensemble : les autres reviennent, ils servent à la suite.
+        remettre(i + 1);
+        statuts.push(erreurs ? "aide" : "premier");
+        attente = true;
+        panneau("✓ " + GLISSERS[i].explication, "ok");
+        setTimeout(function () { if (x.scene.isConnected) suivant(); }, 2600);
+        return;
+      }
+      var bonFichier = fichier().parent !== "bureau";
+      remettre(i);
+      erreur(bonFichier ? "Ce n'est pas le bon endroit : le fichier est revenu à sa place."
+        : "Ce n'est pas le bon fichier. Relisez la consigne.");
+    });
+
+    /* Relâché en dehors d'un dossier. */
+    x.scene.addEventListener("dragend", function () {
+      if (depose || attente || i >= GLISSERS.length) return;
+      $$(".survol", x.scene).forEach(function (s) { s.classList.remove("survol"); });
+      erreur("Relâché trop tôt : gardez le bouton appuyé jusqu'à ce que le dossier devienne vert.");
+    });
+
+    /* Ni clic, ni menu, ni clavier : seul le glisser-déposer range les fichiers. */
+    ["click", "dblclick", "contextmenu", "keydown"].forEach(function (type) {
+      x.scene.addEventListener(type, function (ev) {
+        if (type === "keydown" && ev.key === "Tab") return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (type === "click" && !attente && i < GLISSERS.length && ev.target.closest(".ex-element")) {
+          panneau("Un clic ne suffit pas : gardez le bouton gauche appuyé, puis avancez la souris.", "aide");
+        }
+      }, true);
+    });
+
+    panneau();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Jeu d'association : glisser chaque mot sur sa case                   */
+  /* ------------------------------------------------------------------ */
+
+  /* Le geste est expliqué à l'écran « Glisser-déposer » (n2-glisser), avant le premier jeu ; la
+     consigne le rappelle pour les personnes qui n'ont pas fait cet écran.
+     o : { ecran, paires: [{ mot, case, explication }], cases: [{ id, titre }], consigne,
+     erreur, texteFin, classe } */
+  function association(x, o) {
+    var pris = null;    // numéro de la paire en cours de déplacement
+    var depose = false;
+    var statuts = {};
+    var erreurs = {};
+    var mots = el("div", { class: "asso-mots" });
+    melanger(o.paires.map(function (p, i) { return i; })).forEach(function (i) {
+      mots.appendChild(el("div", { class: "asso-mot", draggable: "true", "data-i": String(i), text: o.paires[i].mot }));
+    });
+    var cases = el("div", { class: "asso-cases" });
+    o.cases.forEach(function (c) {
+      cases.appendChild(el("div", { class: "asso-case", "data-case": c.id }, [
+        el("strong", { text: c.titre }), el("span", { class: "asso-pose" })
+      ]));
+    });
+    x.scene.appendChild(el("div", { class: "asso " + (o.classe || "") }, [mots, cases]));
+
+    function message(texte, classe) {
+      x.panneau.innerHTML = "";
+      x.panneau.appendChild(el("p", { class: "n2-texte", text: o.consigne }));
+      x.panneau.appendChild(el("p", { text: "Gardez le bouton gauche appuyé, avancez la souris jusqu'à la case, puis relâchez quand elle devient verte." }));
+      x.panneau.appendChild(el("p", { class: "n2-message " + (classe || ""), role: "status", text: texte || "" }));
+    }
+    message();
+
+    function caseSous(ev) { return pris === null ? null : ev.target.closest(".asso-case"); }
+    function survoler(kase) {
+      $$(".asso-case", x.scene).forEach(function (c) { c.classList.toggle("survol", c === kase); });
+    }
+
+    x.scene.addEventListener("dragstart", function (ev) {
+      var mot = ev.target.closest && ev.target.closest(".asso-mot");
+      if (!mot || mot.classList.contains("pose")) { ev.preventDefault(); return; }
+      pris = Number(mot.getAttribute("data-i"));
+      depose = false;
+      mot.classList.add("choisi");
+      ev.dataTransfer.setData("text/plain", o.paires[pris].mot);
+      ev.dataTransfer.effectAllowed = "move";
+    });
+    x.scene.addEventListener("dragover", function (ev) {
+      var kase = caseSous(ev);
+      survoler(kase);
+      if (kase) ev.preventDefault();
+    });
+    x.scene.addEventListener("drop", function (ev) {
+      var kase = caseSous(ev);
+      if (!kase) return;
+      ev.preventDefault();
+      depose = true;
+      var a = o.paires[pris];
+      if (kase.classList.contains("ok")) { message("Cette case est déjà prise. Essayez une autre case.", "erreur"); return; }
+      if (kase.getAttribute("data-case") !== a.case) {
+        erreurs[pris] = (erreurs[pris] || 0) + 1;
+        message(o.erreur, "erreur");
+        return;
+      }
+      statuts[pris] = erreurs[pris] ? "aide" : "premier";
+      $(".asso-pose", kase).textContent = a.mot;
+      kase.classList.add("ok");
+      var mot = $('.asso-mot[data-i="' + pris + '"]', x.scene);
+      mot.classList.add("pose");
+      mot.setAttribute("draggable", "false");
+      message("✓ " + a.explication, "ok");
+      if (Object.keys(statuts).length === o.paires.length) {
+        setTimeout(function () {
+          if (!x.scene.isConnected) return;
+          finExercice(o.ecran, x.panneau,
+            bilanExercice(o.paires.map(function (p, i) { return statuts[i]; })), o.texteFin);
+        }, 2200);
+      }
+    });
+    x.scene.addEventListener("dragend", function () {
+      survoler(null);
+      $$(".asso-mot.choisi", x.scene).forEach(function (m) { m.classList.remove("choisi"); });
+      if (pris !== null && !depose) message("Relâché trop tôt : gardez le bouton appuyé jusqu'à ce que la case devienne verte.", "erreur");
+      pris = null;
+    });
+    x.scene.addEventListener("click", function (ev) {
+      var mot = ev.target.closest(".asso-mot");
+      if (mot && !mot.classList.contains("pose")) {
+        message("Un clic ne suffit pas : gardez le bouton gauche appuyé, puis avancez la souris.", "aide");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 4. Internet, c'est une bibliothèque                                  */
   /* ------------------------------------------------------------------ */
 
   var ASSOCIATIONS = [
@@ -457,67 +691,16 @@
   ];
 
   function ecranInternet() {
-    var x = preparer("n2-internet");
-    var choisi = null;
-    var statuts = {};
-    var erreurs = {};
-
-    var mots = el("div", { class: "asso-mots" });
-    ASSOCIATIONS.forEach(function (a) {
-      mots.appendChild(el("button", { type: "button", class: "asso-mot", "data-mot": a.mot, text: a.mot }));
-    });
-    var cases = el("div", { class: "asso-cases" });
-    CASES.forEach(function (c) {
-      cases.appendChild(el("button", { type: "button", class: "asso-case", "data-case": c.id }, [
-        el("strong", { text: c.titre }), el("span", { class: "asso-pose" })
-      ]));
-    });
-    x.scene.appendChild(el("div", { class: "asso" }, [mots, cases]));
-
-    function message(texte, classe) {
-      x.panneau.innerHTML = "";
-      x.panneau.appendChild(el("p", { class: "n2-texte", text: "Cliquez sur un mot, puis sur la case qui lui correspond." }));
-      x.panneau.appendChild(el("p", { class: "n2-message " + (classe || ""), role: "status", text: texte || "" }));
-    }
-    message();
-
-    x.scene.addEventListener("click", function (ev) {
-      var mot = ev.target.closest(".asso-mot");
-      var kase = ev.target.closest(".asso-case");
-      if (mot && !mot.disabled) {
-        $$(".asso-mot", x.scene).forEach(function (m) { m.classList.toggle("choisi", m === mot); });
-        choisi = mot.getAttribute("data-mot");
-        message("« " + choisi + " » : maintenant, cliquez sur sa case.");
-        return;
-      }
-      if (!kase) return;
-      if (!choisi) { message("Cliquez d'abord sur un mot.", "erreur"); return; }
-      var a = ASSOCIATIONS.filter(function (z) { return z.mot === choisi; })[0];
-      if (kase.getAttribute("data-case") !== a.case) {
-        erreurs[a.mot] = (erreurs[a.mot] || 0) + 1;
-        message("Pas tout à fait. Relisez la bibliothèque au-dessus, puis réessayez.", "erreur");
-        return;
-      }
-      statuts[a.mot] = erreurs[a.mot] ? "aide" : "premier";
-      $(".asso-pose", kase).textContent = a.mot;
-      kase.classList.add("ok");
-      var bouton = $('.asso-mot[data-mot="' + a.mot + '"]', x.scene);
-      bouton.disabled = true;
-      bouton.classList.remove("choisi");
-      choisi = null;
-      message("✓ " + a.explication, "ok");
-      if (Object.keys(statuts).length === ASSOCIATIONS.length) {
-        setTimeout(function () {
-          finExercice("n2-internet", x.panneau,
-            bilanExercice(ASSOCIATIONS.map(function (z) { return statuts[z.mot]; })),
-            "Site, navigateur, moteur de recherche, accès à internet : c'est retenu !");
-        }, 1800);
-      }
+    association(preparer("n2-internet"), {
+      ecran: "n2-internet", paires: ASSOCIATIONS, cases: CASES,
+      consigne: "Glissez chaque mot sur la case qui lui correspond.",
+      erreur: "Pas tout à fait. Relisez la bibliothèque au-dessus, puis réessayez.",
+      texteFin: "Site, navigateur, moteur de recherche, accès à internet : c'est retenu !"
     });
   }
 
   /* ------------------------------------------------------------------ */
-  /* 4. La fenêtre du navigateur                                          */
+  /* 5. La fenêtre du navigateur                                          */
   /* ------------------------------------------------------------------ */
 
   function ecranNavigateur() {
@@ -583,7 +766,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 5. Faire une recherche                                               */
+  /* 6. Faire une recherche                                               */
   /* ------------------------------------------------------------------ */
 
   var RESULTATS_RECHERCHE = [
@@ -707,7 +890,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 6. Fichier, dossier, application                                     */
+  /* 7. Fichier, dossier, application                                     */
   /* ------------------------------------------------------------------ */
 
   var QUIZ = [
@@ -1365,7 +1548,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 7. Se repérer dans l'explorateur                                     */
+  /* 8. Se repérer dans l'explorateur                                     */
   /* ------------------------------------------------------------------ */
 
   function ecranExplorateur() {
@@ -1402,133 +1585,6 @@
       ],
       fin: function (bilan) { finExercice("n2-explorateur", x.panneau, bilan, "Vous savez vous repérer dans l'explorateur."); }
     });
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* 8. Glisser-déposer                                                   */
-  /* ------------------------------------------------------------------ */
-
-  /* cible : nom d'un dossier du contenu, ou identifiant d'un dossier du volet de gauche. */
-  var GLISSERS = [
-    { fichier: "facture.pdf", cible: "Factures", texte: "Glissez « facture.pdf » sur le dossier « Factures », juste au-dessus.",
-      explication: "La facture est rangée dans le dossier « Factures »." },
-    { fichier: "plage.jpg", cible: "images", texte: "Glissez la photo « plage.jpg » sur « Images », dans le volet de gauche.",
-      explication: "On peut aussi déposer sur un dossier du volet de gauche." },
-    { fichier: "vieux-brouillon.txt", cible: "corbeille", texte: "Glissez « vieux-brouillon.txt » sur la « Corbeille », en bas du volet de gauche.",
-      explication: "Déposer un fichier sur la corbeille, c'est le supprimer." }
-  ];
-
-  function ecranGlisser() {
-    var x = preparer("n2-glisser");
-    var i = 0;
-    var erreurs = 0;
-    var statuts = [];
-    var attente = false;
-    var depose = false;
-    var ex = new Explorateur({
-      depart: "documents",
-      contenu: { documents: ["Factures/", "facture.pdf", "plage.jpg", "vieux-brouillon.txt"] }
-    });
-    x.scene.classList.add("n2-glisser");
-    x.scene.appendChild(ex.element);
-
-    function fichier() { return ex.chercher(GLISSERS[i].fichier); }
-    function idCible() {
-      var d = dossierNomme(ex, GLISSERS[i].cible);
-      return d ? d.id : GLISSERS[i].cible;
-    }
-
-    /* Remet dans « Documents » le dossier « Factures » et les fichiers des étapes à partir de `debut`. */
-    function remettre(debut) {
-      ex.chercher("Factures").parent = "documents";
-      GLISSERS.slice(debut).forEach(function (g) { ex.chercher(g.fichier).parent = "documents"; });
-      ex.ouvrir("documents");
-    }
-
-    function panneau(message, classe) {
-      x.panneau.innerHTML = "";
-      x.panneau.appendChild(el("p", { class: "n2-compteur", text: "Étape " + (i + 1) + " sur " + GLISSERS.length }));
-      x.panneau.appendChild(el("p", { class: "n2-texte", text: GLISSERS[i].texte }));
-      x.panneau.appendChild(el("p", { class: "n2-message " + (classe || ""), role: "status", text: message || "" }));
-      if (attente) return;
-      var passer = el("button", { type: "button", class: "bouton bouton-secondaire bouton-petit", text: "Passer cette consigne →" });
-      passer.addEventListener("click", function () {
-        statuts.push("passe");
-        fichier().parent = idCible(); // la suite s'affiche comme si c'était fait
-        ex.ouvrir("documents");
-        suivant("Consigne passée.");
-      });
-      x.panneau.appendChild(el("div", { class: "n2-pas" }, [passer]));
-    }
-
-    function suivant(message) {
-      i += 1;
-      erreurs = 0;
-      attente = false;
-      if (i >= GLISSERS.length) {
-        finExercice("n2-glisser", x.panneau, bilanExercice(statuts), "Vous savez glisser-déposer un fichier.");
-        return;
-      }
-      panneau(message);
-    }
-
-    /* Après deux erreurs, le fichier à prendre et l'endroit où le déposer clignotent. */
-    function erreur(message) {
-      erreurs += 1;
-      if (erreurs >= 2) {
-        [fichier().id, idCible()].forEach(function (id) {
-          var c = $('[data-id="' + id + '"].ex-element, [data-id="' + id + '"].ex-lien', x.scene);
-          if (c) c.classList.add("n2-indice");
-        });
-        message += " Regardez ce qui clignote.";
-      }
-      panneau(message, "erreur");
-    }
-
-    x.scene.addEventListener("dragstart", function (ev) {
-      depose = false;
-      if (attente || i >= GLISSERS.length) { ev.preventDefault(); ev.stopPropagation(); }
-    }, true);
-
-    /* L'explorateur a déjà déplacé ce qui a été déposé : on vérifie, et on remet en place si besoin. */
-    x.scene.addEventListener("drop", function (ev) {
-      if (!ev.defaultPrevented || attente || i >= GLISSERS.length) return;
-      depose = true;
-      if (fichier().parent === idCible()) {
-        // Plusieurs fichiers glissés ensemble : les autres reviennent, ils servent à la suite.
-        remettre(i + 1);
-        statuts.push(erreurs ? "aide" : "premier");
-        attente = true;
-        panneau("✓ " + GLISSERS[i].explication, "ok");
-        setTimeout(function () { if (x.scene.isConnected) suivant(); }, 2600);
-        return;
-      }
-      var bonFichier = fichier().parent !== "documents";
-      remettre(i);
-      erreur(bonFichier ? "Ce n'est pas le bon endroit : le fichier est revenu à sa place."
-        : "Ce n'est pas le bon fichier. Relisez la consigne.");
-    });
-
-    /* Relâché en dehors d'un dossier. */
-    x.scene.addEventListener("dragend", function () {
-      if (depose || attente || i >= GLISSERS.length) return;
-      $$(".survol", x.scene).forEach(function (s) { s.classList.remove("survol"); });
-      erreur("Relâché trop tôt : gardez le bouton appuyé jusqu'à ce que le dossier devienne vert.");
-    });
-
-    /* Ni clic, ni menu, ni clavier : seul le glisser-déposer range les fichiers. */
-    ["click", "dblclick", "contextmenu", "keydown"].forEach(function (type) {
-      x.scene.addEventListener(type, function (ev) {
-        if (type === "keydown" && ev.key === "Tab") return;
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (type === "click" && !attente && i < GLISSERS.length && ev.target.closest(".ex-element")) {
-          panneau("Un clic ne suffit pas : gardez le bouton gauche appuyé, puis avancez la souris.", "aide");
-        }
-      }, true);
-    });
-
-    panneau();
   }
 
   /* ------------------------------------------------------------------ */
@@ -1791,12 +1847,12 @@
 
   var CONSTRUCTEURS = {
     "n2-bureau": ecranBureau,
+    "n2-glisser": ecranGlisser,
     "n2-internet": ecranInternet,
     "n2-navigateur": ecranNavigateur,
     "n2-recherche": ecranRecherche,
     "n2-fichiers": ecranFichiers,
     "n2-explorateur": ecranExplorateur,
-    "n2-glisser": ecranGlisser,
     "n2-missions": ecranMissions,
     "n2-controle": ecranControle
   };
@@ -1821,7 +1877,7 @@
     /* Outils partagés avec les autres niveaux. */
     outils: {
       $: $, $$: $$, el: el, melanger: melanger, normaliser: normaliser,
-      bilanExercice: bilanExercice, finExercice: finExercice, preparer: preparer,
+      bilanExercice: bilanExercice, finExercice: finExercice, preparer: preparer, association: association,
       resultats: function () { return resultats; },
       api: function () { return api; },
       reprise: function (valeur) { if (arguments.length) reprise = valeur; return reprise; }

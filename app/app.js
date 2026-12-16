@@ -54,12 +54,12 @@
       etapes: [
         { id: "bienvenue", ecran: "bienvenue", libelle: "Bienvenue" },
         { id: "bureau", ecran: "n2-bureau", libelle: "Le bureau" },
+        { id: "glisser", ecran: "n2-glisser", libelle: "Glisser-déposer" },
         { id: "internet", ecran: "n2-internet", libelle: "Internet, une bibliothèque" },
         { id: "navigateur", ecran: "n2-navigateur", libelle: "La fenêtre du navigateur" },
         { id: "recherche", ecran: "n2-recherche", libelle: "Faire une recherche" },
         { id: "fichiers", ecran: "n2-fichiers", libelle: "Fichier, dossier, application" },
         { id: "explorateur", ecran: "n2-explorateur", libelle: "L'explorateur" },
-        { id: "glisser", ecran: "n2-glisser", libelle: "Glisser-déposer" },
         { id: "missions", ecran: "n2-missions", libelle: "Ranger ses fichiers" },
         { id: "controle", ecran: "n2-controle", libelle: "Petit contrôle" }
       ]
@@ -266,12 +266,12 @@
     formulaire: "#/niveau-1/point-de-depart",
     fin: "#/niveau-1/bravo",
     "n2-bureau": "#/niveau-2/bureau",
+    "n2-glisser": "#/niveau-2/glisser-deposer",
     "n2-internet": "#/niveau-2/internet",
     "n2-navigateur": "#/niveau-2/navigateur",
     "n2-recherche": "#/niveau-2/recherche",
     "n2-fichiers": "#/niveau-2/fichiers",
     "n2-explorateur": "#/niveau-2/explorateur",
-    "n2-glisser": "#/niveau-2/glisser-deposer",
     "n2-missions": "#/niveau-2/missions",
     "n2-controle": "#/niveau-2/controle",
     "n2-fin": "#/niveau-2/bravo",
