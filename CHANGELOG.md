@@ -2,6 +2,13 @@
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.1.6](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.5...v0.1.6) (2026-12-16)
+
+### Ajouté
+
+* **exercices:** jeux d'association en glisser-déposer ([3f390ba](https://github.com/PimmsMediation77/Cycle-Initiation/commit/3f390ba90727362715c92369a4acfc9314fba0d0))
+* **niveau2:** explication et exercice du glisser-déposer ([b7596c9](https://github.com/PimmsMediation77/Cycle-Initiation/commit/b7596c93cda326b13a8df8f1a98e0c1943fe415d))
+
 ## [0.1.5](https://github.com/PimmsMediation77/Cycle-Initiation/compare/v0.1.4...v0.1.5) (2026-12-10)
 
 ### Corrigé

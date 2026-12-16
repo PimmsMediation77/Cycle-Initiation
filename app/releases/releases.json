@@ -1,7 +1,38 @@
 {
-  "version": "0.1.5",
-  "updatedAt": "2026-12-10T15:33:01.165Z",
+  "version": "0.1.6",
+  "updatedAt": "2026-12-16T10:46:33.217Z",
   "releases": [
+    {
+      "version": "0.1.6",
+      "tag": "v0.1.6",
+      "date": "2026-12-16",
+      "releaseType": "patch",
+      "nature": "nouveautes",
+      "resume": "L'atelier 2 explique le glisser-déposer, et les jeux où il faut associer des mots se font maintenant avec ce geste.",
+      "points": [
+        "Atelier 2 : nouvel écran « Glisser-déposer », juste après « Le bureau ». Le geste est expliqué en 4 temps, puis l'usager range 3 fichiers sur un faux bureau. Comptez environ 5 minutes de plus.",
+        "Ateliers 2, 3 et 4 : dans « Internet, une bibliothèque », « À quoi sert un mail » et « Que cherche l'arnaqueur ? », l'usager glisse chaque mot sur sa case au lieu de cliquer deux fois.",
+        "Un message aide l'usager s'il fait un simple clic, relâche trop tôt ou se trompe de case."
+      ],
+      "elements": [
+        {
+          "type": "feat",
+          "typeLabel": "Ajouté",
+          "scope": "exercices",
+          "description": "jeux d'association en glisser-déposer",
+          "breaking": false,
+          "hash": "3f390ba"
+        },
+        {
+          "type": "feat",
+          "typeLabel": "Ajouté",
+          "scope": "niveau2",
+          "description": "explication et exercice du glisser-déposer",
+          "breaking": false,
+          "hash": "b7596c9"
+        }
+      ]
+    },
     {
       "version": "0.1.5",
       "tag": "v0.1.5",
