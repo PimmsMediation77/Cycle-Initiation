@@ -195,18 +195,23 @@ Partie B, l'explorateur (environ 30 min)
 7. **Se repérer dans l'explorateur** (5 min) : faux explorateur, consignes à
    cliquer (volet de navigation, barre d'adresse, recherche, barre d'outils,
    accès rapide).
-8. **Missions dans l'explorateur simulé** (15 min), guidées une par une :
+8. **Glisser-déposer** (5 min, ajouté le 16 décembre 2026) : le geste expliqué
+   en 4 temps (pointer, appuyer et garder, glisser, relâcher) avec une petite
+   animation, puis 3 fichiers à glisser : sur un dossier, sur le volet de
+   gauche, sur la corbeille. Seul le glisser-déposer est possible sur cet
+   écran ; un fichier mal déposé revient à sa place.
+9. **Missions dans l'explorateur simulé** (15 min), guidées une par une :
    créer un dossier « Mes papiers » dans Documents, y déplacer
    `facture.pdf` (glisser, ou couper / coller), renommer un fichier,
    supprimer un fichier puis le restaurer depuis la corbeille. Si le temps le
    permet : sélectionner plusieurs photos (Ctrl + clic ou zone) et les
    déplacer, passer en grandes icônes, épingler un dossier dans l'accès
    rapide.
-9. **Contrôle de fin de niveau** (5 min) : 3 ou 4 missions courtes sans
+10. **Contrôle de fin de niveau** (5 min) : 3 ou 4 missions courtes sans
    guidage, mêlant navigateur et explorateur, notées comme au niveau 1
    (réussi du premier coup, réussi après une aide, non réussi).
 
-10. **Fin** : bravo et annonce de l'atelier suivant.
+11. **Fin** : bravo et annonce de l'atelier suivant.
 
 Laissé de côté (à l'oral si besoin, sans exercice) : l'ordinateur comparé au
 corps humain, les connectiques, le comparatif des navigateurs, les types de

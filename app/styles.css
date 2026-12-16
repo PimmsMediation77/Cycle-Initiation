@@ -561,6 +561,25 @@ input[type="radio"], input[type="checkbox"] { width: 30px; height: 30px; accent-
 }
 .ex-toast[hidden] { display: none; }
 
+/* ---------- Glisser-déposer ---------- */
+.glisser-demo { position: relative; width: 340px; max-width: 100%; height: 96px; margin: 0 auto 12px; font-size: 3.2rem; line-height: 96px; }
+.glisser-fichier { position: absolute; left: 0; z-index: 1; animation: glisser-demo 4.5s ease-in-out infinite; }
+.glisser-main { position: absolute; left: 26px; top: 26px; font-size: 2rem; }
+.glisser-dossier { position: absolute; right: 0; }
+@keyframes glisser-demo {
+  0%, 20% { transform: translateX(0); opacity: 1; }
+  70% { transform: translateX(255px); opacity: 1; }
+  85%, 100% { transform: translateX(255px); opacity: 0; }
+}
+.glisser-gestes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 20px; padding: 0; list-style: none; counter-reset: geste; }
+.glisser-gestes li { counter-increment: geste; background: var(--carte); border: 2px solid var(--bord); border-radius: 14px; padding: 12px 14px; }
+.glisser-gestes strong { display: block; }
+.glisser-gestes strong::before { content: counter(geste) ". "; }
+/* Dans cet exercice, on ne range qu'en glissant : pas de barre d'outils (couper, coller…). */
+.n2-glisser .ex-outils { display: none; }
+@media (max-width: 760px) { .glisser-gestes { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .glisser-fichier { animation: none; } }
+
 /* ---------- Missions ---------- */
 .missions { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .missions li { display: flex; gap: 10px; padding: 4px 8px; border-radius: 8px; font-size: .95rem; color: var(--texte-doux); }

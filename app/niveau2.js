@@ -50,7 +50,8 @@
     "n2-navigateur": "n2-recherche",
     "n2-recherche": "n2-fichiers",
     "n2-fichiers": "n2-explorateur",
-    "n2-explorateur": "n2-missions",
+    "n2-explorateur": "n2-glisser",
+    "n2-glisser": "n2-missions",
     "n2-missions": "n2-controle"
   };
 
@@ -62,6 +63,7 @@
     "n2-recherche": "La recherche",
     "n2-fichiers": "Fichier, dossier, application",
     "n2-explorateur": "L'explorateur",
+    "n2-glisser": "Glisser-déposer",
     "n2-missions": "Ranger ses fichiers",
     "n2-controle": "Petit contrôle"
   };
@@ -1403,7 +1405,134 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 8. Missions dans l'explorateur                                       */
+  /* 8. Glisser-déposer                                                   */
+  /* ------------------------------------------------------------------ */
+
+  /* cible : nom d'un dossier du contenu, ou identifiant d'un dossier du volet de gauche. */
+  var GLISSERS = [
+    { fichier: "facture.pdf", cible: "Factures", texte: "Glissez « facture.pdf » sur le dossier « Factures », juste au-dessus.",
+      explication: "La facture est rangée dans le dossier « Factures »." },
+    { fichier: "plage.jpg", cible: "images", texte: "Glissez la photo « plage.jpg » sur « Images », dans le volet de gauche.",
+      explication: "On peut aussi déposer sur un dossier du volet de gauche." },
+    { fichier: "vieux-brouillon.txt", cible: "corbeille", texte: "Glissez « vieux-brouillon.txt » sur la « Corbeille », en bas du volet de gauche.",
+      explication: "Déposer un fichier sur la corbeille, c'est le supprimer." }
+  ];
+
+  function ecranGlisser() {
+    var x = preparer("n2-glisser");
+    var i = 0;
+    var erreurs = 0;
+    var statuts = [];
+    var attente = false;
+    var depose = false;
+    var ex = new Explorateur({
+      depart: "documents",
+      contenu: { documents: ["Factures/", "facture.pdf", "plage.jpg", "vieux-brouillon.txt"] }
+    });
+    x.scene.classList.add("n2-glisser");
+    x.scene.appendChild(ex.element);
+
+    function fichier() { return ex.chercher(GLISSERS[i].fichier); }
+    function idCible() {
+      var d = dossierNomme(ex, GLISSERS[i].cible);
+      return d ? d.id : GLISSERS[i].cible;
+    }
+
+    /* Remet dans « Documents » le dossier « Factures » et les fichiers des étapes à partir de `debut`. */
+    function remettre(debut) {
+      ex.chercher("Factures").parent = "documents";
+      GLISSERS.slice(debut).forEach(function (g) { ex.chercher(g.fichier).parent = "documents"; });
+      ex.ouvrir("documents");
+    }
+
+    function panneau(message, classe) {
+      x.panneau.innerHTML = "";
+      x.panneau.appendChild(el("p", { class: "n2-compteur", text: "Étape " + (i + 1) + " sur " + GLISSERS.length }));
+      x.panneau.appendChild(el("p", { class: "n2-texte", text: GLISSERS[i].texte }));
+      x.panneau.appendChild(el("p", { class: "n2-message " + (classe || ""), role: "status", text: message || "" }));
+      if (attente) return;
+      var passer = el("button", { type: "button", class: "bouton bouton-secondaire bouton-petit", text: "Passer cette consigne →" });
+      passer.addEventListener("click", function () {
+        statuts.push("passe");
+        fichier().parent = idCible(); // la suite s'affiche comme si c'était fait
+        ex.ouvrir("documents");
+        suivant("Consigne passée.");
+      });
+      x.panneau.appendChild(el("div", { class: "n2-pas" }, [passer]));
+    }
+
+    function suivant(message) {
+      i += 1;
+      erreurs = 0;
+      attente = false;
+      if (i >= GLISSERS.length) {
+        finExercice("n2-glisser", x.panneau, bilanExercice(statuts), "Vous savez glisser-déposer un fichier.");
+        return;
+      }
+      panneau(message);
+    }
+
+    /* Après deux erreurs, le fichier à prendre et l'endroit où le déposer clignotent. */
+    function erreur(message) {
+      erreurs += 1;
+      if (erreurs >= 2) {
+        [fichier().id, idCible()].forEach(function (id) {
+          var c = $('[data-id="' + id + '"].ex-element, [data-id="' + id + '"].ex-lien', x.scene);
+          if (c) c.classList.add("n2-indice");
+        });
+        message += " Regardez ce qui clignote.";
+      }
+      panneau(message, "erreur");
+    }
+
+    x.scene.addEventListener("dragstart", function (ev) {
+      depose = false;
+      if (attente || i >= GLISSERS.length) { ev.preventDefault(); ev.stopPropagation(); }
+    }, true);
+
+    /* L'explorateur a déjà déplacé ce qui a été déposé : on vérifie, et on remet en place si besoin. */
+    x.scene.addEventListener("drop", function (ev) {
+      if (!ev.defaultPrevented || attente || i >= GLISSERS.length) return;
+      depose = true;
+      if (fichier().parent === idCible()) {
+        // Plusieurs fichiers glissés ensemble : les autres reviennent, ils servent à la suite.
+        remettre(i + 1);
+        statuts.push(erreurs ? "aide" : "premier");
+        attente = true;
+        panneau("✓ " + GLISSERS[i].explication, "ok");
+        setTimeout(function () { if (x.scene.isConnected) suivant(); }, 2600);
+        return;
+      }
+      var bonFichier = fichier().parent !== "documents";
+      remettre(i);
+      erreur(bonFichier ? "Ce n'est pas le bon endroit : le fichier est revenu à sa place."
+        : "Ce n'est pas le bon fichier. Relisez la consigne.");
+    });
+
+    /* Relâché en dehors d'un dossier. */
+    x.scene.addEventListener("dragend", function () {
+      if (depose || attente || i >= GLISSERS.length) return;
+      $$(".survol", x.scene).forEach(function (s) { s.classList.remove("survol"); });
+      erreur("Relâché trop tôt : gardez le bouton appuyé jusqu'à ce que le dossier devienne vert.");
+    });
+
+    /* Ni clic, ni menu, ni clavier : seul le glisser-déposer range les fichiers. */
+    ["click", "dblclick", "contextmenu", "keydown"].forEach(function (type) {
+      x.scene.addEventListener(type, function (ev) {
+        if (type === "keydown" && ev.key === "Tab") return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (type === "click" && !attente && i < GLISSERS.length && ev.target.closest(".ex-element")) {
+          panneau("Un clic ne suffit pas : gardez le bouton gauche appuyé, puis avancez la souris.", "aide");
+        }
+      }, true);
+    });
+
+    panneau();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 9. Missions dans l'explorateur                                       */
   /* ------------------------------------------------------------------ */
 
   function dossierNomme(ex, nom) {
@@ -1538,7 +1667,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 9. Petit contrôle (sans guidage)                                     */
+  /* 10. Petit contrôle (sans guidage)                                    */
   /* ------------------------------------------------------------------ */
 
   var TACHES = [
@@ -1667,6 +1796,7 @@
     "n2-recherche": ecranRecherche,
     "n2-fichiers": ecranFichiers,
     "n2-explorateur": ecranExplorateur,
+    "n2-glisser": ecranGlisser,
     "n2-missions": ecranMissions,
     "n2-controle": ecranControle
   };

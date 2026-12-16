@@ -59,6 +59,7 @@
         { id: "recherche", ecran: "n2-recherche", libelle: "Faire une recherche" },
         { id: "fichiers", ecran: "n2-fichiers", libelle: "Fichier, dossier, application" },
         { id: "explorateur", ecran: "n2-explorateur", libelle: "L'explorateur" },
+        { id: "glisser", ecran: "n2-glisser", libelle: "Glisser-déposer" },
         { id: "missions", ecran: "n2-missions", libelle: "Ranger ses fichiers" },
         { id: "controle", ecran: "n2-controle", libelle: "Petit contrôle" }
       ]
@@ -270,6 +271,7 @@
     "n2-recherche": "#/niveau-2/recherche",
     "n2-fichiers": "#/niveau-2/fichiers",
     "n2-explorateur": "#/niveau-2/explorateur",
+    "n2-glisser": "#/niveau-2/glisser-deposer",
     "n2-missions": "#/niveau-2/missions",
     "n2-controle": "#/niveau-2/controle",
     "n2-fin": "#/niveau-2/bravo",
